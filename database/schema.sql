@@ -54,6 +54,7 @@ CREATE TABLE IF NOT EXISTS flights (
     fare_business DECIMAL(10,2) NOT NULL,
     available_seats INT NOT NULL,
     status ENUM('scheduled', 'delayed', 'cancelled') DEFAULT 'scheduled',
+    -- #17: ON DELETE RESTRICT prevents accidental deletion of flights with bookings/financial records
     FOREIGN KEY (airline_id) REFERENCES airlines(airline_id) ON DELETE CASCADE,
     FOREIGN KEY (source_airport_id) REFERENCES airports(airport_id) ON DELETE CASCADE,
     FOREIGN KEY (dest_airport_id) REFERENCES airports(airport_id) ON DELETE CASCADE,
@@ -70,10 +71,10 @@ CREATE TABLE IF NOT EXISTS bookings (
     class ENUM('economy', 'business') NOT NULL,
     status ENUM('confirmed', 'cancelled', 'completed') DEFAULT 'confirmed',
     num_passengers INT NOT NULL,
-    -- Removed UNIQUE(user_id, flight_id): allows rebooking after cancellation.
-    -- Active duplicate prevention is handled at the application layer.
+    -- #9: Removed UNIQUE(user_id, flight_id) to allow rebooking after cancellation.
+    -- #17: ON DELETE RESTRICT prevents silent deletion of financial records
     FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE,
-    FOREIGN KEY (flight_id) REFERENCES flights(flight_id) ON DELETE CASCADE
+    FOREIGN KEY (flight_id) REFERENCES flights(flight_id) ON DELETE RESTRICT
 );
 
 -- 7. tickets
@@ -99,15 +100,26 @@ CREATE TABLE IF NOT EXISTS payments (
 );
 
 -- 9. flight_status_log
+-- #16: Use same ENUM as flights.status for consistency
 CREATE TABLE IF NOT EXISTS flight_status_log (
     log_id INT AUTO_INCREMENT PRIMARY KEY,
     flight_id INT NOT NULL,
-    status VARCHAR(50) NOT NULL, -- using VARCHAR since status strings can vary, or ENUM('scheduled', 'delayed', 'cancelled') but keeping simple
+    status ENUM('scheduled', 'delayed', 'cancelled') NOT NULL,
     reason TEXT,
     delay_minutes INT,
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (flight_id) REFERENCES flights(flight_id) ON DELETE CASCADE
 );
+
+-- #14: Indexes on foreign keys and search columns
+ALTER TABLE flights ADD INDEX idx_flights_source (source_airport_id);
+ALTER TABLE flights ADD INDEX idx_flights_dest (dest_airport_id);
+ALTER TABLE flights ADD INDEX idx_flights_departure (departure_time);
+ALTER TABLE flights ADD INDEX idx_flights_status (status);
+ALTER TABLE bookings ADD INDEX idx_bookings_user (user_id);
+ALTER TABLE bookings ADD INDEX idx_bookings_flight (flight_id);
+ALTER TABLE tickets ADD INDEX idx_tickets_booking (booking_id);
+ALTER TABLE flight_status_log ADD INDEX idx_fsl_flight (flight_id);
 
 -- Triggers
 
@@ -138,6 +150,7 @@ DELIMITER ;
 -- Stored Procedures
 
 DELIMITER $$
+-- #15: Include delayed flights in search (they are still bookable)
 CREATE PROCEDURE SearchFlights(IN src CHAR(3), IN dst CHAR(3), IN travel_date DATE)
 BEGIN
     SELECT f.*, al.name AS airline_name, a_src.city AS source_city, a_dst.city AS dest_city
@@ -148,7 +161,7 @@ BEGIN
     WHERE a_src.iata_code = src 
       AND a_dst.iata_code = dst 
       AND DATE(f.departure_time) = travel_date
-      AND f.status = 'scheduled'
+      AND f.status IN ('scheduled', 'delayed')
       AND f.available_seats > 0;
 END$$
 DELIMITER ;

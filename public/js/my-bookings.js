@@ -1,9 +1,6 @@
 // ===== SkyScout My Bookings - Real API Integration =====
+// #12: Uses server-side auth check (checkAuth from auth.js) instead of trusting localStorage
 (function() {
-    // Check auth
-    var user = JSON.parse(localStorage.getItem('skyscout_user') || 'null');
-    if (!user) { window.location.href = '/login.html'; return; }
-
     // Find the bookings container - look for the main content area
     var container = document.querySelector('main section') || document.querySelector('main');
     if (!container) return;
@@ -11,9 +8,26 @@
     // Store original container ID or class for reference
     container.id = 'bookings-container';
 
+    // Show loading immediately
+    container.innerHTML = '<div class="text-center py-20"><div class="spinner" style="display:inline-block;width:40px;height:40px;border-width:4px;margin:0 auto;"></div><p class="text-on-surface-variant mt-4">Loading your bookings...</p></div>';
+
+    // #12: Verify auth against the server, not just localStorage
+    async function verifyAndLoad() {
+        try {
+            var authRes = await fetch('/api/auth/me', { credentials: 'same-origin' });
+            var authData = await authRes.json();
+            if (!authData.success) {
+                window.location.href = '/login.html';
+                return;
+            }
+            // Auth verified, now load bookings
+            loadBookings();
+        } catch (e) {
+            window.location.href = '/login.html';
+        }
+    }
+
     async function loadBookings() {
-        container.innerHTML = '<div class="text-center py-20"><div class="spinner" style="display:inline-block;width:40px;height:40px;border-width:4px;margin:0 auto;"></div><p class="text-on-surface-variant mt-4">Loading your bookings...</p></div>';
-        
         try {
             var res = await fetch('/api/bookings/my', { credentials: 'same-origin' });
             var data = await res.json();
@@ -99,5 +113,6 @@
         }
     }
 
-    loadBookings();
+    // Start with server-side auth verification
+    verifyAndLoad();
 })();

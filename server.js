@@ -54,11 +54,17 @@ app.use('/api/auth', require('./routes/auth'));
 app.use('/api/flights', require('./routes/flights'));
 app.use('/api/bookings', require('./routes/bookings'));
 
-// Expose airports at top level for autocomplete
+// --- #18 Airport Caching: cache static airport list for 1 hour ---
+let airportCache = null, airportCacheTime = 0;
 app.get('/api/airports', async (req, res) => {
     try {
+        if (airportCache && Date.now() - airportCacheTime < 3_600_000) {
+            return res.json({ success: true, airports: airportCache, cached: true });
+        }
         const db = require('./models/db');
-        const [airports] = await db.query('SELECT * FROM airports');
+        const [airports] = await db.query('SELECT * FROM airports ORDER BY city ASC');
+        airportCache = airports;
+        airportCacheTime = Date.now();
         res.json({ success: true, airports });
     } catch (e) {
         res.status(500).json({ success: false, message: 'Internal server error' });

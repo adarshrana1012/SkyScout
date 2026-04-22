@@ -1,28 +1,24 @@
 // ===== SkyScout Booking Success Page =====
+// #11: Uses id="pnr-display" for reliable PNR rendering
 (function() {
     var params = new URLSearchParams(window.location.search);
     var bookingId = params.get('bookingId');
     var pnrList = params.get('pnr') || '';
     var amount = params.get('amount') || '0';
 
-    // Update PNR display - look for large text elements
-    var headings = document.querySelectorAll('.font-black, .font-extrabold');
-    headings.forEach(function(el) {
-        if (el.textContent.match(/^[A-Z0-9]{6,}$/) || el.textContent === 'PNR') {
-            el.textContent = pnrList.split(',')[0] || 'N/A';
-        }
-    });
-
-    // Also look for elements that might be displaying a PNR placeholder
-    var pnrEls = document.querySelectorAll('.text-4xl, .text-3xl');
-    pnrEls.forEach(function(el) {
-        if (el.className.includes('font-black') || el.className.includes('font-extrabold')) {
-            var text = el.textContent.trim();
-            if (text.length <= 10 && text.match(/[A-Z]/)) {
-                el.textContent = pnrList.split(',')[0] || text;
+    // Update PNR display — use stable element ID instead of DOM heuristics
+    var pnrDisplay = document.getElementById('pnr-display');
+    if (pnrDisplay) {
+        pnrDisplay.textContent = pnrList.split(',')[0] || 'N/A';
+    } else {
+        // Fallback: look for large text elements (backward compat)
+        var headings = document.querySelectorAll('.font-black, .font-extrabold');
+        headings.forEach(function(el) {
+            if (el.textContent.match(/^[A-Z0-9]{6,}$/) || el.textContent === 'PNR') {
+                el.textContent = pnrList.split(',')[0] || 'N/A';
             }
-        }
-    });
+        });
+    }
 
     // Fix "View My Bookings" button
     var buttons = document.querySelectorAll('button, a');
@@ -39,17 +35,27 @@
     });
 
     // Copy PNR functionality
-    var copyBtns = document.querySelectorAll('button');
-    copyBtns.forEach(function(btn) {
-        if (btn.textContent.includes('copy') || btn.querySelector('.material-symbols-outlined[data-icon="content_copy"]') ||
-            (btn.querySelector('.material-symbols-outlined') && btn.querySelector('.material-symbols-outlined').textContent === 'content_copy')) {
-            btn.addEventListener('click', function() {
-                navigator.clipboard.writeText(pnrList.split(',')[0] || '').then(function() {
-                    alert('PNR copied to clipboard!');
-                });
+    var copyBtn = document.getElementById('copy-pnr-btn');
+    if (copyBtn) {
+        copyBtn.addEventListener('click', function() {
+            navigator.clipboard.writeText(pnrList.split(',')[0] || '').then(function() {
+                alert('PNR copied to clipboard!');
             });
-        }
-    });
+        });
+    } else {
+        // Fallback
+        var copyBtns = document.querySelectorAll('button');
+        copyBtns.forEach(function(btn) {
+            if (btn.textContent.includes('copy') || btn.querySelector('.material-symbols-outlined[data-icon="content_copy"]') ||
+                (btn.querySelector('.material-symbols-outlined') && btn.querySelector('.material-symbols-outlined').textContent === 'content_copy')) {
+                btn.addEventListener('click', function() {
+                    navigator.clipboard.writeText(pnrList.split(',')[0] || '').then(function() {
+                        alert('PNR copied to clipboard!');
+                    });
+                });
+            }
+        });
+    }
 
     // E-ticket / Print
     var printBtns = document.querySelectorAll('button');

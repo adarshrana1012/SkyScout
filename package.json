@@ -1,4 +1,14 @@
 {
+  "name": "skyscout",
+  "version": "1.0.0",
+  "description": "SkyScout Flight Booking Application",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "set NODE_ENV=development && node server.js",
+    "db:setup": "mysql -u root -p skyscout_db < database/schema.sql",
+    "db:seed": "mysql -u root -p skyscout_db < database/seed.sql"
+  },
   "dependencies": {
     "bcryptjs": "^3.0.3",
     "cheerio": "^1.2.0",

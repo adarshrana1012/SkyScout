@@ -1,4 +1,5 @@
 // ===== SkyScout Booking Page - Real API Integration =====
+// #11: Uses id="fare-display" for reliable fare element reference
 (function() {
     var params = new URLSearchParams(window.location.search);
     var flightId = params.get('flightId');
@@ -42,14 +43,20 @@
                     '<span>' + flightData.flight_number + ' \u00B7 ' + (flightData.aircraft_model || '') + '</span></div>';
             }
 
-            // Update fare display if exists
-            var fareEls = document.querySelectorAll('[class*="font-extrabold"][class*="text-primary"]');
-            fareEls.forEach(function(el) {
-                if (el.textContent.includes('\u20B9')) {
-                    var fare = travelClass === 'business' ? (flightData.fare_business || flightData.fare_economy) : flightData.fare_economy;
-                    el.textContent = '\u20B9' + Number(fare * numPassengers).toLocaleString('en-IN');
-                }
-            });
+            // Update fare display — use id if available, fallback to class selector
+            var fareDisplay = document.getElementById('fare-display');
+            if (fareDisplay) {
+                var fare = travelClass === 'business' ? (flightData.fare_business || flightData.fare_economy) : flightData.fare_economy;
+                fareDisplay.textContent = '\u20B9' + Number(fare * numPassengers).toLocaleString('en-IN');
+            } else {
+                var fareEls = document.querySelectorAll('[class*="font-extrabold"][class*="text-primary"]');
+                fareEls.forEach(function(el) {
+                    if (el.textContent.includes('\u20B9')) {
+                        var fare = travelClass === 'business' ? (flightData.fare_business || flightData.fare_economy) : flightData.fare_economy;
+                        el.textContent = '\u20B9' + Number(fare * numPassengers).toLocaleString('en-IN');
+                    }
+                });
+            }
         } catch (err) {
             console.error('Failed to load flight:', err);
             alert('Could not load flight details. Please go back and try again.');
@@ -59,12 +66,22 @@
 
     // Override confirmBooking to actually call the API
     window.confirmBooking = async function() {
-        var user = JSON.parse(localStorage.getItem('skyscout_user') || 'null');
-        if (!user) {
+        // #12-style: verify auth against server, not just localStorage
+        try {
+            var authRes = await fetch('/api/auth/me', { credentials: 'same-origin' });
+            var authData = await authRes.json();
+            if (!authData.success) {
+                alert('Please log in to book a flight');
+                window.location.href = '/login.html';
+                return;
+            }
+        } catch(e) {
             alert('Please log in to book a flight');
             window.location.href = '/login.html';
             return;
         }
+
+        var user = JSON.parse(localStorage.getItem('skyscout_user') || 'null');
 
         // Gather passenger names from form
         var nameInputs = document.querySelectorAll('input[placeholder*="Doe"], input[placeholder*="Name"], input[placeholder*="name"]');
@@ -72,7 +89,7 @@
         nameInputs.forEach(function(inp) {
             if (inp.value.trim()) passengers.push({ name: inp.value.trim() });
         });
-        if (passengers.length === 0) passengers.push({ name: user.name || 'Guest' });
+        if (passengers.length === 0) passengers.push({ name: (user && user.name) || 'Guest' });
 
         // Disable confirm button
         var btns = document.querySelectorAll('button');
