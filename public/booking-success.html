@@ -1,0 +1,311 @@
+<!DOCTYPE html><html class="light" lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Booking Confirmed - SkyScout</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700;800&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "inverse-surface": "#253144",
+                        "surface-container": "#e7eeff",
+                        "primary-fixed": "#d6e3ff",
+                        "on-tertiary-fixed": "#001e2b",
+                        "on-tertiary-container": "#c7eaff",
+                        "on-tertiary": "#ffffff",
+                        "inverse-primary": "#a9c7ff",
+                        "surface-container-low": "#f0f3ff",
+                        "surface-container-high": "#dfe8ff",
+                        "on-primary": "#ffffff",
+                        "error": "#ba1a1a",
+                        "secondary": "#535f74",
+                        "on-secondary-fixed": "#101c2e",
+                        "tertiary-fixed": "#c2e8ff",
+                        "on-secondary": "#ffffff",
+                        "on-error": "#ffffff",
+                        "secondary-container": "#d4e0f9",
+                        "primary-container": "#1565c0",
+                        "on-background": "#101c2e",
+                        "background": "#f9f9ff",
+                        "surface-variant": "#d7e3fc",
+                        "on-surface-variant": "#424752",
+                        "outline": "#727783",
+                        "on-secondary-fixed-variant": "#3c475b",
+                        "surface-container-lowest": "#ffffff",
+                        "on-primary-fixed-variant": "#00468c",
+                        "on-secondary-container": "#586378",
+                        "tertiary": "#005471",
+                        "on-primary-fixed": "#001b3d",
+                        "surface-dim": "#cfdaf3",
+                        "outline-variant": "#c2c6d4",
+                        "error-container": "#ffdad6",
+                        "on-error-container": "#93000a",
+                        "surface-bright": "#f9f9ff",
+                        "secondary-fixed": "#d7e3fc",
+                        "on-primary-container": "#dae5ff",
+                        "secondary-fixed-dim": "#bbc7df",
+                        "on-surface": "#101c2e",
+                        "tertiary-container": "#006e93",
+                        "surface-tint": "#005db7",
+                        "tertiary-fixed-dim": "#75d1ff",
+                        "on-tertiary-fixed-variant": "#004d67",
+                        "primary-fixed-dim": "#a9c7ff",
+                        "primary": "#004d99",
+                        "inverse-on-surface": "#ecf0ff",
+                        "surface": "#f9f9ff",
+                        "surface-container-highest": "#d7e3fc"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "fontFamily": {
+                        "headline": ["Manrope"],
+                        "body": ["Inter"],
+                        "label": ["Inter"]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .success-checkmark {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto;
+            position: relative;
+            background: #dcfce7; /* tailwind green-100 */
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .success-checkmark span {
+            color: #16a34a; /* tailwind green-600 */
+            font-size: 48px;
+            font-weight: 700;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  <meta name="description" content="SkyScout - BOOKING-SUCCESS - SkyScout">
+    <style id="custom-polish-styles">
+        /* Skeletons */
+        .skeleton {
+            background: #e0e0e0;
+            background: linear-gradient(90deg, #f0f3ff 25%, #e7eeff 50%, #f0f3ff 75%);
+            background-size: 200% 100%;
+            animation: pulse 1.5s infinite;
+            border-radius: 4px;
+            color: transparent !important;
+            min-height: 20px;
+        }
+        .skeleton * { visibility: hidden; }
+        @keyframes pulse {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        /* Spinner */
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top: 4px solid #1565c0;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+            display: none;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* Toast */
+        #global-toast {
+            visibility: hidden;
+            min-width: 250px;
+            background-color: #ba1a1a;
+            color: #fff;
+            text-align: center;
+            border-radius: 8px;
+            padding: 16px;
+            position: fixed;
+            z-index: 10000;
+            right: 20px;
+            top: 20px;
+            font-family: 'Inter', sans-serif;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            opacity: 0;
+            transition: opacity 0.3s, visibility 0.3s;
+        }
+        #global-toast.show {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        /* Responsive Fixes */
+        @media (max-width: 768px) {
+            form, .search-form { flex-direction: column !important; }
+            .flight-card { width: 100% !important; margin: 0 0 1rem 0 !important; }
+            .table-container { overflow-x: auto; width: 100%; }
+            table { min-width: 600px; }
+            .sidebar { width: 100% !important; position: static !important; }
+        }
+    </style>
+    </head>
+<body class="bg-background text-on-surface font-body selection:bg-primary-fixed">
+<!-- TopAppBar -->
+<header class="fixed top-0 w-full z-50 bg-slate-50/60 dark:bg-slate-950/60 backdrop-blur-xl flex justify-between items-center px-6 py-4 shadow-none">
+<div class="flex items-center gap-4">
+<button class="text-blue-700 dark:text-blue-400 hover:bg-slate-200/50 dark:hover:bg-slate-800/50 transition-colors p-2 rounded-full active:scale-90 transition-transform duration-200">
+<span class="material-symbols-outlined" data-icon="close">close</span>
+</button>
+<h1 class="font-manrope font-bold tracking-tight text-3xl dark:text-white">CONFIRMED</h1>
+</div>
+<div class="hidden md:flex items-center gap-8">
+<nav class="flex gap-6">
+<a class="text-slate-500 dark:text-slate-400 hover:text-blue-500 transition-colors" href="#">Explore</a>
+<a class="text-blue-700 dark:text-blue-400 font-bold" href="#">Bookings</a>
+<a class="text-slate-500 dark:text-slate-400 hover:text-blue-500 transition-colors" href="#">Saved</a>
+<a class="text-slate-500 dark:text-slate-400 hover:text-blue-500 transition-colors" href="#">Profile</a>
+</nav>
+</div>
+</header>
+<main class="pt-24 pb-32 px-6 max-w-lg mx-auto">
+<!-- Success Hero -->
+<section class="text-center mb-10">
+<div class="success-checkmark mb-6">
+<span class="material-symbols-outlined">check_circle</span>
+</div>
+<h2 class="font-headline font-extrabold text-4xl text-on-surface tracking-tight mb-2">Booking Confirmed!</h2>
+<p class="text-on-surface-variant font-medium">Your flight is secured. Get ready for takeoff.</p>
+</section>
+<!-- Booking Reference (Bento-style Card) -->
+<div class="bg-surface-container-lowest rounded-xl p-6 mb-6 shadow-none border border-outline-variant/10 relative overflow-hidden">
+<div class="absolute top-0 right-0 w-32 h-32 bg-primary/5 rounded-full -mr-16 -mt-16"></div>
+<p class="font-label text-[10px] font-bold uppercase tracking-[0.1em] text-on-surface-variant mb-1">Booking Reference</p>
+<div class="flex justify-between items-center">
+<span class="font-headline font-black text-4xl text-primary tracking-wider">SK7Y8Z</span>
+<button class="bg-surface-container-high p-3 rounded-lg text-primary hover:bg-primary-container hover:text-white transition-all duration-300">
+<span class="material-symbols-outlined" data-icon="content_copy">content_copy</span>
+</button>
+</div>
+</div>
+<!-- Flight Summary (Editorial Layout) -->
+<div class="bg-surface-container-low rounded-xl p-8 mb-8 space-y-8 relative">
+<div class="flex justify-between items-start">
+<div>
+<h3 class="font-headline font-bold text-2xl">BOM</h3>
+<p class="text-on-surface-variant text-sm">Mumbai</p>
+</div>
+<div class="flex flex-col items-center flex-grow px-4">
+<div class="w-full h-[2px] bg-outline-variant relative mt-4">
+<div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-surface-container-low px-2">
+<span class="material-symbols-outlined text-primary text-xl" style="font-variation-settings: 'FILL' 1;">flight</span>
+</div>
+</div>
+<span class="font-label text-[10px] font-bold uppercase tracking-widest text-primary mt-3">NON-STOP</span>
+</div>
+<div class="text-right">
+<h3 class="font-headline font-bold text-2xl">DEL</h3>
+<p class="text-on-surface-variant text-sm">New Delhi</p>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-y-6 pt-4">
+<div>
+<p class="font-label text-[10px] font-bold uppercase tracking-[0.05em] text-on-surface-variant mb-1">Flight Number</p>
+<p class="font-headline font-bold text-lg">UK-981</p>
+</div>
+<div class="text-right">
+<p class="font-label text-[10px] font-bold uppercase tracking-[0.05em] text-on-surface-variant mb-1">Travel Date</p>
+<p class="font-headline font-bold text-lg">14 Oct, 2024</p>
+</div>
+<div>
+<p class="font-label text-[10px] font-bold uppercase tracking-[0.05em] text-on-surface-variant mb-1">Passenger</p>
+<p class="font-headline font-bold text-lg">John Doe</p>
+</div>
+<div class="text-right">
+<p class="font-label text-[10px] font-bold uppercase tracking-[0.05em] text-on-surface-variant mb-1">Class</p>
+<p class="font-headline font-bold text-lg">Economy</p>
+</div>
+</div>
+<!-- Visual Texture Image -->
+<div class="rounded-lg overflow-hidden h-32 w-full mt-4">
+<img class="w-full h-full object-cover" data-alt="cinematic aerial view through an airplane window showing soft white clouds and a deep blue horizon at sunset" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDmt_VFW517JVHAbw6J8SHdHZAZBis_nYKATKZjpu9xxWraS5rLOi3eLxsfQspJvJXmi7CfsIk3jCGWuodNuLQxtYDVUTRytleQ46UYAE52w20KEROIv2gbXMq5eeRQ8QdNuNKyMgCG5qIQy1OAviCGkIeZ5-oysCDF0FvZfYZBslOYVMiF5AvVodQD3qVne8fBx8hJwfFgQKGGtpBw6nAqWLsGZ4NPG2_Ba2lt2UljW9CayoAIb0meVDzlKvaco4Ness_SYKf7tUrk" alt="SkyScout Image">
+</div>
+</div>
+<!-- Action Buttons -->
+<div class="space-y-4">
+<button class="w-full py-5 px-6 rounded-lg bg-gradient-to-br from-primary to-primary-container text-on-primary font-headline font-bold text-lg flex items-center justify-center gap-3 transition-all duration-300 hover:scale-[1.02] active:scale-95 shadow-lg shadow-primary/20" onclick="window.print()">
+<span class="material-symbols-outlined">print</span>
+                Download E-Ticket
+            </button>
+<button class="w-full py-5 px-6 rounded-lg border-2 border-primary text-primary font-headline font-bold text-lg flex items-center justify-center gap-3 transition-all duration-300 hover:bg-primary/5 active:scale-95">
+<span class="material-symbols-outlined">airplane_ticket</span>
+                View My Bookings
+            </button>
+</div>
+</main>
+<!-- BottomNavBar -->
+<nav class="md:hidden fixed bottom-0 left-0 w-full bg-slate-50/60 dark:bg-slate-950/60 backdrop-blur-xl flex justify-around items-center px-4 pt-3 pb-8 z-50 rounded-t-xl shadow-[0_-10px_40px_rgba(0,0,0,0.08)]">
+<a class="flex flex-col items-center justify-center text-slate-400 dark:text-slate-500 px-4 py-1.5 hover:text-blue-500 dark:hover:text-blue-300 transition-all duration-300" href="#">
+<span class="material-symbols-outlined" data-icon="travel_explore">travel_explore</span>
+<span class="font-inter text-[10px] font-bold uppercase tracking-[0.05em] mt-1">Explore</span>
+</a>
+<a class="flex flex-col items-center justify-center bg-blue-600 dark:bg-blue-500 text-white rounded-lg px-4 py-1.5 transition-all duration-300 scale-105" href="#">
+<span class="material-symbols-outlined" data-icon="airplane_ticket">airplane_ticket</span>
+<span class="font-inter text-[10px] font-bold uppercase tracking-[0.05em] mt-1">Bookings</span>
+</a>
+<a class="flex flex-col items-center justify-center text-slate-400 dark:text-slate-500 px-4 py-1.5 hover:text-blue-500 dark:hover:text-blue-300 transition-all duration-300" href="#">
+<span class="material-symbols-outlined" data-icon="auto_awesome">auto_awesome</span>
+<span class="font-inter text-[10px] font-bold uppercase tracking-[0.05em] mt-1">Saved</span>
+</a>
+<a class="flex flex-col items-center justify-center text-slate-400 dark:text-slate-500 px-4 py-1.5 hover:text-blue-500 dark:hover:text-blue-300 transition-all duration-300" href="#">
+<span class="material-symbols-outlined" data-icon="account_circle">account_circle</span>
+<span class="font-inter text-[10px] font-bold uppercase tracking-[0.05em] mt-1">Profile</span>
+</a>
+</nav>
+<div id="global-toast">Error!</div>
+    <script id="custom-polish-script">
+        function showGlobalToast(msg) {
+            const toast = document.getElementById('global-toast');
+            if (toast) {
+                toast.innerText = msg;
+                toast.classList.add('show');
+                setTimeout(() => { toast.classList.remove('show'); }, 4000);
+            }
+        }
+
+        // Monkey patch fetch to catch errors globally
+        const originalFetch = window.fetch;
+        window.fetch = async function() {
+            try {
+                const response = await originalFetch.apply(this, arguments);
+                if (!response.ok) {
+                    const clone = response.clone();
+                    clone.json().then(err => {
+                        showGlobalToast(err.message || 'API Error: ' + response.status);
+                    }).catch(() => {
+                        showGlobalToast('API Error: ' + response.status);
+                    });
+                }
+                return response;
+            } catch (err) {
+                showGlobalToast('Network Error: ' + err.message);
+                throw err;
+            }
+        };
+    </script>
+<script src="/js/booking-success.js"></script>
+    </body></html>

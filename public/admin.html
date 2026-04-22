@@ -1,0 +1,543 @@
+<!DOCTYPE html><html class="light" lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>SkyScout Admin - Manage Flights</title>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Material Symbols -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<!-- Fonts: Manrope & Inter -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Manrope:wght@700;800;900&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "tertiary": "#005471",
+                    "surface": "#f9f9ff",
+                    "surface-container-high": "#dfe8ff",
+                    "on-tertiary-container": "#c7eaff",
+                    "surface-container-highest": "#d7e3fc",
+                    "on-primary-fixed-variant": "#00468c",
+                    "on-error": "#ffffff",
+                    "on-surface": "#101c2e",
+                    "on-tertiary": "#ffffff",
+                    "on-secondary-container": "#586378",
+                    "outline-variant": "#c2c6d4",
+                    "on-secondary-fixed-variant": "#3c475b",
+                    "on-primary-container": "#dae5ff",
+                    "tertiary-fixed": "#c2e8ff",
+                    "inverse-primary": "#a9c7ff",
+                    "on-tertiary-fixed-variant": "#004d67",
+                    "surface-bright": "#f9f9ff",
+                    "primary-fixed": "#d6e3ff",
+                    "on-secondary": "#ffffff",
+                    "secondary-fixed": "#d7e3fc",
+                    "surface-variant": "#d7e3fc",
+                    "on-background": "#101c2e",
+                    "tertiary-fixed-dim": "#75d1ff",
+                    "surface-container": "#e7eeff",
+                    "primary-fixed-dim": "#a9c7ff",
+                    "secondary-fixed-dim": "#bbc7df",
+                    "on-primary-fixed": "#001b3d",
+                    "inverse-surface": "#253144",
+                    "secondary": "#535f74",
+                    "on-error-container": "#93000a",
+                    "on-tertiary-fixed": "#001e2b",
+                    "error-container": "#ffdad6",
+                    "secondary-container": "#d4e0f9",
+                    "tertiary-container": "#006e93",
+                    "on-secondary-fixed": "#101c2e",
+                    "primary": "#004d99",
+                    "surface-dim": "#cfdaf3",
+                    "surface-container-low": "#f0f3ff",
+                    "outline": "#727783",
+                    "on-surface-variant": "#424752",
+                    "inverse-on-surface": "#ecf0ff",
+                    "background": "#f9f9ff",
+                    "on-primary": "#ffffff",
+                    "surface-container-lowest": "#ffffff",
+                    "primary-container": "#1565c0",
+                    "error": "#ba1a1a",
+                    "surface-tint": "#005db7"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.5rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "fontFamily": {
+                    "headline": ["Manrope"],
+                    "body": ["Inter"],
+                    "label": ["Inter"]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .filled-icon {
+            font-variation-settings: 'FILL' 1;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        h1, h2, h3, .brand-font {
+            font-family: 'Manrope', sans-serif;
+        }
+        /* Custom scrollbar for premium feel */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f9f9ff;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #d7e3fc;
+            border-radius: 10px;
+        }
+        .asymmetric-overlap {
+            margin-top: -2rem;
+            position: relative;
+            z-index: 10;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  <meta name="description" content="SkyScout - ADMIN - SkyScout">
+    <style id="custom-polish-styles">
+        /* Skeletons */
+        .skeleton {
+            background: #e0e0e0;
+            background: linear-gradient(90deg, #f0f3ff 25%, #e7eeff 50%, #f0f3ff 75%);
+            background-size: 200% 100%;
+            animation: pulse 1.5s infinite;
+            border-radius: 4px;
+            color: transparent !important;
+            min-height: 20px;
+        }
+        .skeleton * { visibility: hidden; }
+        @keyframes pulse {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        /* Spinner */
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top: 4px solid #1565c0;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+            display: none;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* Toast */
+        #global-toast {
+            visibility: hidden;
+            min-width: 250px;
+            background-color: #ba1a1a;
+            color: #fff;
+            text-align: center;
+            border-radius: 8px;
+            padding: 16px;
+            position: fixed;
+            z-index: 10000;
+            right: 20px;
+            top: 20px;
+            font-family: 'Inter', sans-serif;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            opacity: 0;
+            transition: opacity 0.3s, visibility 0.3s;
+        }
+        #global-toast.show {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        /* Responsive Fixes */
+        @media (max-width: 768px) {
+            form, .search-form { flex-direction: column !important; }
+            .flight-card { width: 100% !important; margin: 0 0 1rem 0 !important; }
+            .table-container { overflow-x: auto; width: 100%; }
+            table { min-width: 600px; }
+            .sidebar { width: 100% !important; position: static !important; }
+        }
+    </style>
+    </head>
+<body class="bg-surface text-on-surface min-h-screen flex overflow-hidden">
+<!-- NavigationDrawer -->
+<aside class="fixed left-0 top-0 h-full w-72 z-50 flex flex-col p-6 bg-[#0A1628] dark:bg-black rounded-r-2xl shadow-2xl shadow-black/50">
+<!-- Profile Header -->
+<div class="flex items-start gap-4 mb-10">
+<div class="w-12 h-12 rounded-xl bg-gradient-to-br from-[#004d99] to-[#1565c0] flex items-center justify-center">
+<span class="material-symbols-outlined text-white text-2xl" data-icon="flight_takeoff">flight_takeoff</span>
+</div>
+<div>
+<h2 class="font-['Manrope'] font-extrabold text-[#f9f9ff] text-lg tracking-tight">SkyScout Admin</h2>
+<p class="font-['Inter'] text-sm tracking-wide text-slate-400">Precision Navigator</p>
+</div>
+</div>
+<!-- Navigation Links -->
+<nav class="flex-1 space-y-2">
+<a class="flex items-center gap-3 text-slate-400 hover:text-[#f9f9ff] px-4 py-3 hover:bg-white/5 transition-all duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span class="font-['Inter'] text-sm tracking-wide">Dashboard</span>
+</a>
+<a class="flex items-center gap-3 bg-gradient-to-r from-[#004d99] to-[#1565c0] text-white rounded-lg px-4 py-3 shadow-lg transition-all duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="flight_takeoff">flight_takeoff</span>
+<span class="font-['Inter'] text-sm tracking-wide">Manage Flights</span>
+</a>
+<a class="flex items-center gap-3 text-slate-400 hover:text-[#f9f9ff] px-4 py-3 hover:bg-white/5 transition-all duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="connecting_airports">connecting_airports</span>
+<span class="font-['Inter'] text-sm tracking-wide">Manage Airlines</span>
+</a>
+<a class="flex items-center gap-3 text-slate-400 hover:text-[#f9f9ff] px-4 py-3 hover:bg-white/5 transition-all duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="location_on">location_on</span>
+<span class="font-['Inter'] text-sm tracking-wide">Manage Airports</span>
+</a>
+<a class="flex items-center gap-3 text-slate-400 hover:text-[#f9f9ff] px-4 py-3 hover:bg-white/5 transition-all duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="book_online">book_online</span>
+<span class="font-['Inter'] text-sm tracking-wide">All Bookings</span>
+</a>
+<a class="flex items-center gap-3 text-slate-400 hover:text-[#f9f9ff] px-4 py-3 hover:bg-white/5 transition-all duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="group">group</span>
+<span class="font-['Inter'] text-sm tracking-wide">Users</span>
+</a>
+</nav>
+<!-- Footer Meta -->
+<div class="mt-auto pt-6 border-t border-white/10">
+<p class="text-xs text-slate-500 font-mono">v1.0.4</p>
+</div>
+</aside>
+<!-- Main Content Area -->
+<main class="flex-1 ml-72 h-screen overflow-y-auto bg-surface">
+<!-- TopAppBar -->
+<header class="flex items-center justify-between px-8 py-6 w-full sticky top-0 z-40 bg-surface/80 backdrop-blur-md">
+<div class="flex items-center gap-4">
+<h1 class="font-['Manrope'] font-bold tracking-tight text-2xl text-on-surface">Manage Flights</h1>
+<span class="px-3 py-1 bg-primary-fixed text-on-primary-fixed-variant text-xs font-bold rounded-full uppercase tracking-widest">Live Registry</span>
+</div>
+<div class="flex items-center gap-6">
+<div class="relative">
+<span class="material-symbols-outlined text-on-surface-variant cursor-pointer hover:text-primary transition-colors" data-icon="search">search</span>
+</div>
+<div class="flex items-center gap-3 pl-6 border-l border-outline-variant/30">
+<div class="text-right">
+<p class="text-sm font-bold text-on-surface">Admin User</p>
+<p class="text-xs text-on-surface-variant">System Overseer</p>
+</div>
+<div class="w-10 h-10 rounded-full bg-surface-container-high flex items-center justify-center overflow-hidden">
+<img alt="Admin" data-alt="minimalist 3d avatar of a professional male administrator with glasses in a sleek blue suit" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD6UuzxNYqA5OCpaKyMqVjNt13RggFFdP10taSjw5yyz1PWWyfbspNO5PALZ8tvV20mwswtawtkRcSqArM9TFGUzti_idYeFQgzjnW0os7WeemUIb0e6DKzqbaJKE-BgNJaDaYk7f769SNaGzOEV-yjrVcpdtgK9ekskapxC7PlDp8AxqC_vz0Gjc7qkPUYfIqIxcdZVheb2ARPQV8YWVWiBC1Q9jXainZHfmBNQO__OLamDFQeUWQuUu3p-JXoF-m_KusHsZrhYyuj">
+</div>
+<span class="material-symbols-outlined text-on-surface-variant cursor-pointer" data-icon="settings">settings</span>
+</div>
+</div>
+</header>
+<div class="px-8 pb-12">
+<!-- Hero Stat Row (Editorial Layout) -->
+<div class="grid grid-cols-12 gap-6 mb-12">
+<div class="col-span-8 relative rounded-2xl overflow-hidden h-64 bg-primary-container group">
+<img alt="Clouds" class="absolute inset-0 w-full h-full object-cover mix-blend-overlay opacity-40 transition-transform duration-700 group-hover:scale-105" data-alt="cinematic wide shot of a passenger airplane flying above a thick layer of white clouds during sunset with orange light" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCT4y7KgnslRso2FriBBMVloRnx-pcSCzAWWh-K_uHeWkh54F3fgFZHmyxszryQfN8Voh-GejUc60vrKzqK-PvuiGOBJvbIvl2tcwW-EjQDTMbVHn3wlxwwhMGqdRuFYjY_CJg3peCWnqYUA1_SsSuXkgVj1ZjVeHqtyAJBdGny-bZYv776rlGaN3LWFi-Cx8fX4XuW30hj9R-xSO90MulFE_WTW6a2xwO3bnDkshbOPCXeGIiIyk-KmnEGA1tVBgScSmNbKaVUkhCW">
+<div class="absolute inset-0 bg-gradient-to-t from-primary/80 to-transparent"></div>
+<div class="relative h-full p-8 flex flex-col justify-end">
+<h2 class="text-4xl font-['Manrope'] font-black text-white leading-none mb-2">Global Flight Stream</h2>
+<p class="text-primary-fixed text-lg max-w-md">Orchestrate departures, manage logistics, and maintain the precision of the SkyScout network.</p>
+</div>
+</div>
+<div class="col-span-4 bg-surface-container-low rounded-2xl p-8 flex flex-col justify-center border-none">
+<div class="mb-4">
+<span class="text-6xl font-black text-primary tracking-tighter">142</span>
+<span class="text-on-surface-variant text-sm font-bold tracking-widest ml-2 uppercase">Active Today</span>
+</div>
+<button class="w-full py-4 bg-gradient-to-r from-[#004d99] to-[#1565c0] text-white font-bold rounded-lg shadow-lg hover:scale-[1.02] active:scale-95 transition-all flex items-center justify-center gap-2">
+<span class="material-symbols-outlined" data-icon="add">add</span>
+                        Add New Flight
+                    </button>
+</div>
+</div>
+<!-- Table Container (The Precision Instrument) -->
+<div class="bg-surface-container-lowest rounded-3xl overflow-hidden shadow-soft">
+<div class="px-8 py-6 flex items-center justify-between bg-surface-container-low/50">
+<div class="flex gap-4">
+<div class="bg-white px-4 py-2 rounded-full flex items-center gap-2 text-sm font-medium border border-outline-variant/20 shadow-sm">
+<span class="material-symbols-outlined text-primary text-sm" data-icon="filter_list">filter_list</span>
+                            Filter: All Statuses
+                        </div>
+<div class="bg-white px-4 py-2 rounded-full flex items-center gap-2 text-sm font-medium border border-outline-variant/20 shadow-sm">
+<span class="material-symbols-outlined text-primary text-sm" data-icon="sort">sort</span>
+                            Sort: Departure Time
+                        </div>
+</div>
+<div class="text-xs font-bold text-on-surface-variant tracking-widest uppercase opacity-60">
+                        Total Flights Found: 2,491
+                    </div>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="border-b border-surface-container">
+<th class="px-8 py-5 text-xs font-bold text-on-surface-variant tracking-widest uppercase">Flight No.</th>
+<th class="px-8 py-5 text-xs font-bold text-on-surface-variant tracking-widest uppercase">Route</th>
+<th class="px-8 py-5 text-xs font-bold text-on-surface-variant tracking-widest uppercase">Date &amp; Time</th>
+<th class="px-8 py-5 text-xs font-bold text-on-surface-variant tracking-widest uppercase">Aircraft</th>
+<th class="px-8 py-5 text-xs font-bold text-on-surface-variant tracking-widest uppercase text-center">Seats Left</th>
+<th class="px-8 py-5 text-xs font-bold text-on-surface-variant tracking-widest uppercase">Status</th>
+<th class="px-8 py-5 text-xs font-bold text-on-surface-variant tracking-widest uppercase text-right">Actions</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-surface-container-low">
+<!-- Flight Row 1 -->
+<tr class="hover:bg-surface-container-low/30 transition-colors group">
+<td class="px-8 py-6">
+<span class="font-bold text-primary tracking-tight">SS-204</span>
+</td>
+<td class="px-8 py-6">
+<div class="flex items-center gap-3">
+<span class="font-semibold text-on-surface">LHR</span>
+<span class="material-symbols-outlined text-xs text-outline" data-icon="trending_flat">trending_flat</span>
+<span class="font-semibold text-on-surface">JFK</span>
+</div>
+<p class="text-xs text-on-surface-variant mt-1">London → New York</p>
+</td>
+<td class="px-8 py-6">
+<p class="text-sm font-semibold">Oct 24, 2023</p>
+<p class="text-xs text-on-surface-variant font-mono uppercase tracking-tighter">14:20 GMT</p>
+</td>
+<td class="px-8 py-6">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-sm" data-icon="airplane_ticket">airplane_ticket</span>
+<span class="text-sm font-medium">Boeing 787-9</span>
+</div>
+</td>
+<td class="px-8 py-6 text-center">
+<div class="inline-flex items-center justify-center px-3 py-1 bg-tertiary-fixed text-on-tertiary-fixed-variant text-xs font-bold rounded-full">
+                                        42 / 290
+                                    </div>
+</td>
+<td class="px-8 py-6">
+<select class="bg-surface-container border-none text-xs font-bold rounded-lg focus:ring-2 focus:ring-primary py-2 pr-8 transition-all">
+<option selected="">Scheduled</option>
+<option>Delayed 15m</option>
+<option>Delayed 60m</option>
+<option>Cancelled</option>
+</select>
+</td>
+<td class="px-8 py-6 text-right">
+<div class="flex justify-end gap-2">
+<button class="p-2 hover:bg-primary-fixed hover:text-primary rounded-lg transition-colors" title="Edit Flight">
+<span class="material-symbols-outlined" data-icon="edit">edit</span>
+</button>
+<button class="p-2 hover:bg-error-container hover:text-error rounded-lg transition-colors" title="Delete Flight">
+<span class="material-symbols-outlined" data-icon="delete">delete</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Flight Row 2 -->
+<tr class="hover:bg-surface-container-low/30 transition-colors group">
+<td class="px-8 py-6">
+<span class="font-bold text-primary tracking-tight">SS-1109</span>
+</td>
+<td class="px-8 py-6">
+<div class="flex items-center gap-3">
+<span class="font-semibold text-on-surface">DXB</span>
+<span class="material-symbols-outlined text-xs text-outline" data-icon="trending_flat">trending_flat</span>
+<span class="font-semibold text-on-surface">SIN</span>
+</div>
+<p class="text-xs text-on-surface-variant mt-1">Dubai → Singapore</p>
+</td>
+<td class="px-8 py-6">
+<p class="text-sm font-semibold">Oct 24, 2023</p>
+<p class="text-xs text-on-surface-variant font-mono uppercase tracking-tighter">22:15 GST</p>
+</td>
+<td class="px-8 py-6">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-sm" data-icon="airplane_ticket">airplane_ticket</span>
+<span class="text-sm font-medium">Airbus A350-1000</span>
+</div>
+</td>
+<td class="px-8 py-6 text-center">
+<div class="inline-flex items-center justify-center px-3 py-1 bg-error-container text-on-error-container text-xs font-bold rounded-full">
+                                        04 / 320
+                                    </div>
+</td>
+<td class="px-8 py-6">
+<select class="bg-error-container border-none text-xs font-bold text-on-error-container rounded-lg focus:ring-2 focus:ring-error py-2 pr-8 transition-all">
+<option>Scheduled</option>
+<option selected="">Delayed 30m</option>
+<option>Delayed 60m</option>
+<option>Cancelled</option>
+</select>
+</td>
+<td class="px-8 py-6 text-right">
+<div class="flex justify-end gap-2">
+<button class="p-2 hover:bg-primary-fixed hover:text-primary rounded-lg transition-colors" title="Edit Flight">
+<span class="material-symbols-outlined" data-icon="edit">edit</span>
+</button>
+<button class="p-2 hover:bg-error-container hover:text-error rounded-lg transition-colors" title="Delete Flight">
+<span class="material-symbols-outlined" data-icon="delete">delete</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Flight Row 3 -->
+<tr class="hover:bg-surface-container-low/30 transition-colors group">
+<td class="px-8 py-6">
+<span class="font-bold text-primary tracking-tight">SS-88</span>
+</td>
+<td class="px-8 py-6">
+<div class="flex items-center gap-3">
+<span class="font-semibold text-on-surface">HND</span>
+<span class="material-symbols-outlined text-xs text-outline" data-icon="trending_flat">trending_flat</span>
+<span class="font-semibold text-on-surface">LAX</span>
+</div>
+<p class="text-xs text-on-surface-variant mt-1">Tokyo → Los Angeles</p>
+</td>
+<td class="px-8 py-6">
+<p class="text-sm font-semibold">Oct 25, 2023</p>
+<p class="text-xs text-on-surface-variant font-mono uppercase tracking-tighter">05:40 JST</p>
+</td>
+<td class="px-8 py-6">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-sm" data-icon="airplane_ticket">airplane_ticket</span>
+<span class="text-sm font-medium">Boeing 777-300ER</span>
+</div>
+</td>
+<td class="px-8 py-6 text-center">
+<div class="inline-flex items-center justify-center px-3 py-1 bg-tertiary-fixed text-on-tertiary-fixed-variant text-xs font-bold rounded-full">
+                                        118 / 312
+                                    </div>
+</td>
+<td class="px-8 py-6">
+<select class="bg-surface-container border-none text-xs font-bold rounded-lg focus:ring-2 focus:ring-primary py-2 pr-8 transition-all">
+<option selected="">Scheduled</option>
+<option>Delayed 15m</option>
+<option>Delayed 60m</option>
+<option>Cancelled</option>
+</select>
+</td>
+<td class="px-8 py-6 text-right">
+<div class="flex justify-end gap-2">
+<button class="p-2 hover:bg-primary-fixed hover:text-primary rounded-lg transition-colors" title="Edit Flight">
+<span class="material-symbols-outlined" data-icon="edit">edit</span>
+</button>
+<button class="p-2 hover:bg-error-container hover:text-error rounded-lg transition-colors" title="Delete Flight">
+<span class="material-symbols-outlined" data-icon="delete">delete</span>
+</button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Table Footer -->
+<div class="px-8 py-6 bg-surface-container-low/30 border-t border-surface-container flex items-center justify-between">
+<p class="text-sm text-on-surface-variant">Showing 3 of 142 daily operations</p>
+<div class="flex items-center gap-2">
+<button class="w-10 h-10 flex items-center justify-center rounded-lg hover:bg-surface-container-high transition-colors text-outline">
+<span class="material-symbols-outlined" data-icon="chevron_left">chevron_left</span>
+</button>
+<button class="w-10 h-10 flex items-center justify-center rounded-lg bg-primary text-white font-bold">1</button>
+<button class="w-10 h-10 flex items-center justify-center rounded-lg hover:bg-surface-container-high transition-colors font-medium text-on-surface-variant">2</button>
+<button class="w-10 h-10 flex items-center justify-center rounded-lg hover:bg-surface-container-high transition-colors font-medium text-on-surface-variant">3</button>
+<span class="px-2">...</span>
+<button class="w-10 h-10 flex items-center justify-center rounded-lg hover:bg-surface-container-high transition-colors font-medium text-on-surface-variant">12</button>
+<button class="w-10 h-10 flex items-center justify-center rounded-lg hover:bg-surface-container-high transition-colors text-outline">
+<span class="material-symbols-outlined" data-icon="chevron_right">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Add Flight Modal (Hidden by Default) -->
+<div class="fixed inset-0 z-[100] bg-on-surface/40 backdrop-blur-sm flex items-center justify-center p-6 hidden">
+<div class="bg-surface-container-lowest w-full max-w-2xl rounded-3xl overflow-hidden shadow-2xl">
+<div class="bg-primary-container p-8 text-white">
+<div class="flex justify-between items-start">
+<div>
+<h3 class="text-2xl font-['Manrope'] font-black">Register New Flight</h3>
+<p class="text-primary-fixed text-sm">Add a new operational leg to the global schedule</p>
+</div>
+<button class="text-white/60 hover:text-white transition-colors">
+<span class="material-symbols-outlined text-3xl" data-icon="close">close</span>
+</button>
+</div>
+</div>
+<form class="p-8 grid grid-cols-2 gap-6">
+<div class="col-span-1">
+<label class="block text-xs font-bold text-on-surface-variant uppercase tracking-widest mb-2">Flight Number</label>
+<input class="w-full bg-surface-container-low border-none rounded-xl py-3 px-4 focus:ring-2 focus:ring-primary" placeholder="e.g. SS-502" type="text">
+</div>
+<div class="col-span-1">
+<label class="block text-xs font-bold text-on-surface-variant uppercase tracking-widest mb-2">Aircraft Model</label>
+<input class="w-full bg-surface-container-low border-none rounded-xl py-3 px-4 focus:ring-2 focus:ring-primary" placeholder="e.g. Airbus A320" type="text">
+</div>
+<div class="col-span-1">
+<label class="block text-xs font-bold text-on-surface-variant uppercase tracking-widest mb-2">Origin (ICAO)</label>
+<input class="w-full bg-surface-container-low border-none rounded-xl py-3 px-4 focus:ring-2 focus:ring-primary" placeholder="e.g. EGLL" type="text">
+</div>
+<div class="col-span-1">
+<label class="block text-xs font-bold text-on-surface-variant uppercase tracking-widest mb-2">Destination (ICAO)</label>
+<input class="w-full bg-surface-container-low border-none rounded-xl py-3 px-4 focus:ring-2 focus:ring-primary" placeholder="e.g. KJFK" type="text">
+</div>
+<div class="col-span-1">
+<label class="block text-xs font-bold text-on-surface-variant uppercase tracking-widest mb-2">Date</label>
+<input class="w-full bg-surface-container-low border-none rounded-xl py-3 px-4 focus:ring-2 focus:ring-primary" type="date">
+</div>
+<div class="col-span-1">
+<label class="block text-xs font-bold text-on-surface-variant uppercase tracking-widest mb-2">Departure Time (UTC)</label>
+<input class="w-full bg-surface-container-low border-none rounded-xl py-3 px-4 focus:ring-2 focus:ring-primary" type="time">
+</div>
+<div class="col-span-2 pt-4 border-t border-surface-container flex justify-end gap-4">
+<button class="px-6 py-3 text-sm font-bold text-on-surface-variant hover:bg-surface-container-high rounded-xl transition-colors" type="button">Cancel</button>
+<button class="px-8 py-3 bg-primary text-white text-sm font-bold rounded-xl shadow-lg hover:scale-105 active:scale-95 transition-all" type="submit">Create Flight Entry</button>
+</div>
+</form>
+</div>
+</div>
+<div id="global-toast">Error!</div>
+    <script id="custom-polish-script">
+        function showGlobalToast(msg) {
+            const toast = document.getElementById('global-toast');
+            if (toast) {
+                toast.innerText = msg;
+                toast.classList.add('show');
+                setTimeout(() => { toast.classList.remove('show'); }, 4000);
+            }
+        }
+
+        // Monkey patch fetch to catch errors globally
+        const originalFetch = window.fetch;
+        window.fetch = async function() {
+            try {
+                const response = await originalFetch.apply(this, arguments);
+                if (!response.ok) {
+                    const clone = response.clone();
+                    clone.json().then(err => {
+                        showGlobalToast(err.message || 'API Error: ' + response.status);
+                    }).catch(() => {
+                        showGlobalToast('API Error: ' + response.status);
+                    });
+                }
+                return response;
+            } catch (err) {
+                showGlobalToast('Network Error: ' + err.message);
+                throw err;
+            }
+        };
+    </script>
+<script src="/js/admin.js"></script>
+    </body></html>

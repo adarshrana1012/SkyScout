@@ -1,0 +1,338 @@
+<!DOCTYPE html><html class="light" lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Join SkyScout | Precision Aviation</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&amp;family=Inter:wght@400;500;600&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-primary-fixed": "#001b3d",
+                        "surface-dim": "#cfdaf3",
+                        "surface-container-low": "#f0f3ff",
+                        "outline": "#727783",
+                        "on-background": "#101c2e",
+                        "surface-tint": "#005db7",
+                        "error-container": "#ffdad6",
+                        "secondary-fixed": "#d7e3fc",
+                        "on-surface-variant": "#424752",
+                        "on-secondary-fixed": "#101c2e",
+                        "on-surface": "#101c2e",
+                        "surface-container-lowest": "#ffffff",
+                        "background": "#f9f9ff",
+                        "inverse-surface": "#253144",
+                        "surface-variant": "#d7e3fc",
+                        "secondary-fixed-dim": "#bbc7df",
+                        "primary-fixed": "#d6e3ff",
+                        "surface-container": "#e7eeff",
+                        "error": "#ba1a1a",
+                        "on-tertiary-fixed": "#001e2b",
+                        "tertiary-container": "#006e93",
+                        "primary-container": "#1565c0",
+                        "tertiary": "#005471",
+                        "primary-fixed-dim": "#a9c7ff",
+                        "on-tertiary-fixed-variant": "#004d67",
+                        "on-primary": "#ffffff",
+                        "on-secondary-container": "#586378",
+                        "on-error-container": "#93000a",
+                        "surface-container-high": "#dfe8ff",
+                        "surface": "#f9f9ff",
+                        "tertiary-fixed": "#c2e8ff",
+                        "tertiary-fixed-dim": "#75d1ff",
+                        "on-primary-container": "#dae5ff",
+                        "on-primary-fixed-variant": "#00468c",
+                        "primary": "#004d99",
+                        "secondary": "#535f74",
+                        "on-tertiary-container": "#c7eaff",
+                        "on-secondary-fixed-variant": "#3c475b",
+                        "secondary-container": "#d4e0f9",
+                        "on-tertiary": "#ffffff",
+                        "outline-variant": "#c2c6d4",
+                        "on-secondary": "#ffffff",
+                        "inverse-on-surface": "#ecf0ff",
+                        "surface-container-highest": "#d7e3fc",
+                        "on-error": "#ffffff",
+                        "inverse-primary": "#a9c7ff",
+                        "surface-bright": "#f9f9ff"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "fontFamily": {
+                        "headline": ["Manrope"],
+                        "body": ["Inter"],
+                        "label": ["Inter"]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .editorial-gradient {
+            background: linear-gradient(135deg, #004d99 0%, #1565c0 100%);
+        }
+        .glass-background {
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(24px);
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        h1, h2, h3 {
+            font-family: 'Manrope', sans-serif;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  <meta name="description" content="SkyScout - REGISTER - SkyScout">
+    <style id="custom-polish-styles">
+        /* Skeletons */
+        .skeleton {
+            background: #e0e0e0;
+            background: linear-gradient(90deg, #f0f3ff 25%, #e7eeff 50%, #f0f3ff 75%);
+            background-size: 200% 100%;
+            animation: pulse 1.5s infinite;
+            border-radius: 4px;
+            color: transparent !important;
+            min-height: 20px;
+        }
+        .skeleton * { visibility: hidden; }
+        @keyframes pulse {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        /* Spinner */
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top: 4px solid #1565c0;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+            display: none;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* Toast */
+        #global-toast {
+            visibility: hidden;
+            min-width: 250px;
+            background-color: #ba1a1a;
+            color: #fff;
+            text-align: center;
+            border-radius: 8px;
+            padding: 16px;
+            position: fixed;
+            z-index: 10000;
+            right: 20px;
+            top: 20px;
+            font-family: 'Inter', sans-serif;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            opacity: 0;
+            transition: opacity 0.3s, visibility 0.3s;
+        }
+        #global-toast.show {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        /* Responsive Fixes */
+        @media (max-width: 768px) {
+            form, .search-form { flex-direction: column !important; }
+            .flight-card { width: 100% !important; margin: 0 0 1rem 0 !important; }
+            .table-container { overflow-x: auto; width: 100%; }
+            table { min-width: 600px; }
+            .sidebar { width: 100% !important; position: static !important; }
+        }
+    </style>
+    </head>
+<body class="bg-surface-container-low min-h-screen flex flex-col">
+<!-- TopAppBar -->
+<nav class="bg-slate-50/60 dark:bg-blue-950/60 backdrop-blur-2xl docked full-width top-0 sticky z-50 flex justify-between items-center px-8 py-4 w-full">
+<div class="flex items-center gap-4">
+<a href="/index.html"><span class="material-symbols-outlined text-blue-700 dark:text-blue-400 cursor-pointer active:scale-95 transition-transform">arrow_back</span></a>
+<span class="text-2xl font-extrabold tracking-tighter text-blue-900 dark:text-blue-100 uppercase font-['Manrope']">SkyScout</span>
+</div>
+<span class="material-symbols-outlined text-blue-700 dark:text-blue-400 cursor-pointer active:scale-95 transition-transform">help</span>
+</nav>
+<main class="flex-grow flex items-center justify-center p-6">
+<div class="w-full max-w-md bg-surface-container-lowest rounded-xl shadow-none p-8 md:p-10 border-none">
+<!-- Branding & Header -->
+<div class="text-center mb-8">
+<div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary-container text-on-primary-container mb-4">
+<span class="material-symbols-outlined text-3xl" data-weight="fill" style="font-variation-settings: 'FILL' 1;">flight_takeoff</span>
+</div>
+<h1 class="text-3xl font-extrabold text-on-surface tracking-tight">Join SkyScout</h1>
+<p class="text-on-surface-variant text-sm mt-2">Embark on a journey of precision navigation.</p>
+</div>
+<!-- Registration Form -->
+<form class="space-y-5" id="registrationForm">
+<div class="hidden p-3 rounded-lg bg-error-container text-error text-xs font-medium" id="errorMessage"></div>
+<div class="space-y-1.5">
+<label class="text-[10px] uppercase tracking-[0.05em] text-on-secondary-fixed-variant font-bold" for="fullName">Full Name</label>
+<input class="w-full px-4 py-3 bg-surface-container-high border-none rounded-xl focus:ring-2 focus:ring-primary/40 focus:bg-surface-container-lowest transition-all duration-300 placeholder:text-outline/50" id="fullName" name="fullName" placeholder="John Doe" required="" type="text">
+</div>
+<div class="space-y-1.5">
+<label class="text-[10px] uppercase tracking-[0.05em] text-on-secondary-fixed-variant font-bold" for="email">Email Address</label>
+<input class="w-full px-4 py-3 bg-surface-container-high border-none rounded-xl focus:ring-2 focus:ring-primary/40 focus:bg-surface-container-lowest transition-all duration-300 placeholder:text-outline/50" id="email" name="email" placeholder="navigator@skyscout.com" required="" type="email">
+</div>
+<div class="space-y-1.5">
+<label class="text-[10px] uppercase tracking-[0.05em] text-on-secondary-fixed-variant font-bold" for="phone">Phone Number</label>
+<input class="w-full px-4 py-3 bg-surface-container-high border-none rounded-xl focus:ring-2 focus:ring-primary/40 focus:bg-surface-container-lowest transition-all duration-300 placeholder:text-outline/50" id="phone" name="phone" placeholder="+1 (555) 000-0000" required="" type="tel">
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+<div class="space-y-1.5">
+<label class="text-[10px] uppercase tracking-[0.05em] text-on-secondary-fixed-variant font-bold" for="password">Password</label>
+<input class="w-full px-4 py-3 bg-surface-container-high border-none rounded-xl focus:ring-2 focus:ring-primary/40 focus:bg-surface-container-lowest transition-all duration-300 placeholder:text-outline/50" id="password" minlength="8" name="password" placeholder="••••••••" required="" type="password">
+</div>
+<div class="space-y-1.5">
+<label class="text-[10px] uppercase tracking-[0.05em] text-on-secondary-fixed-variant font-bold" for="confirmPassword">Confirm</label>
+<input class="w-full px-4 py-3 bg-surface-container-high border-none rounded-xl focus:ring-2 focus:ring-primary/40 focus:bg-surface-container-lowest transition-all duration-300 placeholder:text-outline/50" id="confirmPassword" name="confirmPassword" placeholder="••••••••" required="" type="password">
+</div>
+</div>
+<button class="w-full py-4 editorial-gradient text-on-primary font-bold rounded-xl active:scale-95 transition-all duration-200 shadow-lg shadow-primary/20 mt-4 flex items-center justify-center gap-2" type="submit">
+                    Sign Up
+                    <span class="material-symbols-outlined text-lg">arrow_forward</span>
+</button>
+</form>
+<div class="mt-8 pt-8 border-t border-surface-container-high text-center">
+<p class="text-on-surface-variant text-sm">
+                    Already have an account? 
+                    <a class="text-primary font-bold hover:underline decoration-2 underline-offset-4 transition-all" href="login.html">Login</a>
+</p>
+</div>
+</div>
+</main>
+<!-- Footer -->
+<footer class="bg-slate-50 dark:bg-slate-950 w-full py-12">
+<div class="max-w-7xl mx-auto px-12 flex flex-col md:flex-row justify-between items-center gap-6">
+<p class="font-['Inter'] text-[10px] uppercase tracking-[0.05em] text-slate-400 dark:text-slate-500">© 2024 SkyScout Aviation. Precision Navigated.</p>
+<div class="flex gap-8">
+<a class="font-['Inter'] text-[10px] uppercase tracking-[0.05em] text-slate-400 dark:text-slate-500 hover:text-blue-500 dark:hover:text-blue-300 transition-colors" href="#">Privacy Policy</a>
+<a class="font-['Inter'] text-[10px] uppercase tracking-[0.05em] text-slate-400 dark:text-slate-500 hover:text-blue-500 dark:hover:text-blue-300 transition-colors" href="#">Terms of Service</a>
+<a class="font-['Inter'] text-[10px] uppercase tracking-[0.05em] text-slate-400 dark:text-slate-500 hover:text-blue-500 dark:hover:text-blue-300 transition-colors" href="#">Contact Support</a>
+</div>
+</div>
+</footer>
+<script>
+        document.getElementById('registrationForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const errorDiv = document.getElementById('errorMessage');
+            errorDiv.classList.add('hidden');
+            errorDiv.textContent = '';
+
+            const fullName = document.getElementById('fullName').value;
+            const email = document.getElementById('email').value;
+            const phone = document.getElementById('phone').value;
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+
+            // Simple Validation Logic
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            
+            if (!emailRegex.test(email)) {
+                showError("Please enter a valid email address.");
+                return;
+            }
+
+            if (password.length < 8) {
+                showError("Password must be at least 8 characters long.");
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                showError("Passwords do not match.");
+                return;
+            }
+
+            // API Call Simulation
+            const formData = { name: fullName, email, phone, password };
+            
+            fetch('/api/auth/register', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(formData),
+            })
+            .then(response => {
+                if (response.ok) {
+                    return response.json();
+                } else {
+                    return response.json().then(d => { throw new Error(d.message || 'Registration failed.'); });
+                }
+            })
+            .then(data => {
+                // Auto-login after successful registration
+                return fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'same-origin',
+                    body: JSON.stringify({ email, password })
+                });
+            })
+            .then(r => r.json())
+            .then(loginData => {
+                if (loginData.success) {
+                    localStorage.setItem('skyscout_user', JSON.stringify(loginData.user));
+                }
+                window.location.href = '/index.html';
+            })
+            .catch(error => {
+                showError(error.message);
+            });
+        });
+
+        function showError(message) {
+            const errorDiv = document.getElementById('errorMessage');
+            errorDiv.textContent = message;
+            errorDiv.classList.remove('hidden');
+        }
+    </script>
+<div id="global-toast">Error!</div>
+    <script id="custom-polish-script">
+        function showGlobalToast(msg) {
+            const toast = document.getElementById('global-toast');
+            if (toast) {
+                toast.innerText = msg;
+                toast.classList.add('show');
+                setTimeout(() => { toast.classList.remove('show'); }, 4000);
+            }
+        }
+
+        // Monkey patch fetch to catch errors globally
+        const originalFetch = window.fetch;
+        window.fetch = async function() {
+            try {
+                const response = await originalFetch.apply(this, arguments);
+                if (!response.ok) {
+                    const clone = response.clone();
+                    clone.json().then(err => {
+                        showGlobalToast(err.message || 'API Error: ' + response.status);
+                    }).catch(() => {
+                        showGlobalToast('API Error: ' + response.status);
+                    });
+                }
+                return response;
+            } catch (err) {
+                showGlobalToast('Network Error: ' + err.message);
+                throw err;
+            }
+        };
+    </script>
+    </body></html>

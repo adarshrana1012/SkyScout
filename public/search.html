@@ -1,0 +1,404 @@
+<!DOCTYPE html><html class="light" lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-primary-fixed": "#001b3d",
+                        "surface-container-low": "#f0f3ff",
+                        "surface-dim": "#cfdaf3",
+                        "on-background": "#101c2e",
+                        "outline": "#727783",
+                        "error-container": "#ffdad6",
+                        "surface-tint": "#005db7",
+                        "secondary-fixed": "#d7e3fc",
+                        "on-surface-variant": "#424752",
+                        "on-surface": "#101c2e",
+                        "on-secondary-fixed": "#101c2e",
+                        "surface-container-lowest": "#ffffff",
+                        "inverse-surface": "#253144",
+                        "background": "#f9f9ff",
+                        "surface-variant": "#d7e3fc",
+                        "secondary-fixed-dim": "#bbc7df",
+                        "primary-fixed": "#d6e3ff",
+                        "error": "#ba1a1a",
+                        "surface-container": "#e7eeff",
+                        "on-tertiary-fixed": "#001e2b",
+                        "tertiary-container": "#006e93",
+                        "primary-container": "#1565c0",
+                        "on-tertiary-fixed-variant": "#004d67",
+                        "on-primary": "#ffffff",
+                        "tertiary": "#005471",
+                        "primary-fixed-dim": "#a9c7ff",
+                        "on-secondary-container": "#586378",
+                        "on-error-container": "#93000a",
+                        "surface-container-high": "#dfe8ff",
+                        "surface": "#f9f9ff",
+                        "tertiary-fixed": "#c2e8ff",
+                        "tertiary-fixed-dim": "#75d1ff",
+                        "on-primary-fixed-variant": "#00468c",
+                        "on-primary-container": "#dae5ff",
+                        "primary": "#004d99",
+                        "on-tertiary-container": "#c7eaff",
+                        "on-secondary-fixed-variant": "#3c475b",
+                        "secondary": "#535f74",
+                        "secondary-container": "#d4e0f9",
+                        "on-tertiary": "#ffffff",
+                        "surface-container-highest": "#d7e3fc",
+                        "outline-variant": "#c2c6d4",
+                        "on-secondary": "#ffffff",
+                        "inverse-on-surface": "#ecf0ff",
+                        "inverse-primary": "#a9c7ff",
+                        "on-error": "#ffffff",
+                        "surface-bright": "#f9f9ff"
+                    },
+                    "fontFamily": {
+                        "headline": ["Manrope"],
+                        "body": ["Inter"],
+                        "label": ["Inter"]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            display: inline-block;
+            vertical-align: middle;
+        }
+        ::-webkit-scrollbar { display: none; }
+        body { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  <title>SEARCH - SkyScout</title><meta name="description" content="SkyScout - SEARCH - SkyScout">
+    <style id="custom-polish-styles">
+        /* Skeletons */
+        .skeleton {
+            background: #e0e0e0;
+            background: linear-gradient(90deg, #f0f3ff 25%, #e7eeff 50%, #f0f3ff 75%);
+            background-size: 200% 100%;
+            animation: pulse 1.5s infinite;
+            border-radius: 4px;
+            color: transparent !important;
+            min-height: 20px;
+        }
+        .skeleton * { visibility: hidden; }
+        @keyframes pulse {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        /* Spinner */
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top: 4px solid #1565c0;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+            display: none;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* Toast */
+        #global-toast {
+            visibility: hidden;
+            min-width: 250px;
+            background-color: #ba1a1a;
+            color: #fff;
+            text-align: center;
+            border-radius: 8px;
+            padding: 16px;
+            position: fixed;
+            z-index: 10000;
+            right: 20px;
+            top: 20px;
+            font-family: 'Inter', sans-serif;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            opacity: 0;
+            transition: opacity 0.3s, visibility 0.3s;
+        }
+        #global-toast.show {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        /* Responsive Fixes */
+        @media (max-width: 768px) {
+            form, .search-form { flex-direction: column !important; }
+            .flight-card { width: 100% !important; margin: 0 0 1rem 0 !important; }
+            .table-container { overflow-x: auto; width: 100%; }
+            table { min-width: 600px; }
+            .sidebar { width: 100% !important; position: static !important; }
+        }
+    </style>
+    </head>
+<body class="bg-surface font-body text-on-surface antialiased">
+<!-- TopAppBar -->
+<header class="fixed top-0 w-full z-50 bg-slate-50/60 dark:bg-blue-950/60 backdrop-blur-xl shadow-2xl shadow-blue-900/5 h-16 flex items-center justify-between px-6">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-blue-700 dark:text-blue-400" data-icon="flight_takeoff">flight_takeoff</span>
+<div class="flex flex-col" id="search-header-info">
+<span class="text-xl font-extrabold tracking-tighter text-blue-900 dark:text-white font-headline">Loading...</span>
+<span class="text-[10px] uppercase tracking-widest text-slate-500 font-bold">Searching flights</span>
+</div>
+</div>
+<button onclick="window.location.href='/index.html'" class="text-blue-700 dark:text-blue-400 font-headline font-bold text-sm px-4 py-2 hover:bg-blue-50 dark:hover:bg-blue-900/30 transition-colors active:scale-95 duration-300 ease-out rounded-lg">
+            Edit
+        </button>
+</header>
+<!-- Main Content Canvas -->
+<main class="pt-20 pb-24 px-4 max-w-md mx-auto">
+<!-- Sort Bar (Editorial Tabs) -->
+<div class="flex items-center justify-between mb-6 bg-surface-container-low p-1.5 rounded-2xl">
+<button class="flex-1 py-2 px-3 rounded-xl bg-surface-container-lowest shadow-sm text-xs font-bold text-primary flex flex-col items-center gap-0.5">
+<span>Cheapest</span>
+<span class="text-[9px] font-normal opacity-70">₹5,200</span>
+</button>
+<button class="flex-1 py-2 px-3 rounded-xl text-xs font-semibold text-on-surface-variant flex flex-col items-center gap-0.5 hover:bg-white/50 transition-colors">
+<span>Fastest</span>
+<span class="text-[9px] font-normal opacity-70">2h 10m</span>
+</button>
+<button class="flex-1 py-2 px-3 rounded-xl text-xs font-semibold text-on-surface-variant flex flex-col items-center gap-0.5 hover:bg-white/50 transition-colors">
+<span>Departure</span>
+<span class="text-[9px] font-normal opacity-70">Soonest</span>
+</button>
+</div>
+<!-- Featured/Bento Highlights -->
+<div class="grid grid-cols-2 gap-3 mb-8">
+<div class="col-span-2 bg-gradient-to-br from-primary to-primary-container p-6 rounded-3xl text-on-primary shadow-xl relative overflow-hidden">
+<div class="relative z-10">
+<p class="text-[10px] uppercase tracking-[0.2em] font-bold opacity-80 mb-1">Recommended</p>
+<h3 class="font-headline text-2xl font-extrabold tracking-tight mb-4">Swift Direct Premium</h3>
+<div class="flex items-center justify-between">
+<div>
+<p class="text-2xl font-bold">₹7,840</p>
+<p class="text-[10px] opacity-70">Premium Economy</p>
+</div>
+<button class="bg-white text-primary px-5 py-2.5 rounded-xl font-bold text-sm shadow-lg active:scale-95 transition-transform">Book</button>
+</div>
+</div>
+<div class="absolute -right-4 -bottom-4 opacity-10">
+<span class="material-symbols-outlined text-[120px]" data-icon="flight" style="font-variation-settings: 'FILL' 1;">flight</span>
+</div>
+</div>
+</div>
+<!-- Flight Results List -->
+<section class="space-y-4" id="results-section">
+<div class="flex items-center justify-between px-2 mb-2">
+<h4 class="text-sm font-bold text-on-surface-variant">42 flights found</h4>
+<button class="text-primary text-xs font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-sm" data-icon="filter_list">filter_list</span>
+                    Filter
+                </button>
+</div>
+<!-- Flight Card 1 -->
+<div class="bg-surface-container-lowest rounded-[28px] p-5 shadow-sm border border-outline-variant/10 relative overflow-hidden group active:scale-[0.98] transition-transform">
+<div class="flex justify-between items-start mb-4">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-surface-container flex items-center justify-center border border-outline-variant/20">
+<img class="w-8 h-8 object-contain rounded" data-alt="minimalist logo of indigo airlines on a white background with clean blue aesthetics" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAJvWBdCzEUpuV8FYG5YX5oK6wReBVsvftXcvUNiEceL0yud3O-yTbAGszjYjE-a8sp7MA1GjNsMy_lAI9wAedxujFDkcP217M2oPSPxPNeq7JjH8zragRTIKHYDl6pKxETESSlI4PCSivvw0Azbo__uSRWzodIZbpkIRCBBUOSttuBJbZIKr9Ero-ZB8ZraU94Idgbo0xy0l5MzUP0pUFWenOpVKGBG7Oy_B4mvQfOlnv1R4xQ8nGRP37MZfIwU-ZXMmudlMW5uav7" alt="SkyScout Image">
+</div>
+<div>
+<h4 class="text-sm font-bold font-headline">IndiGo</h4>
+<p class="text-[10px] font-medium text-on-surface-variant tracking-wider">6E-201</p>
+</div>
+</div>
+<div class="flex flex-col items-end">
+<span class="text-[10px] font-bold px-2 py-1 bg-green-100 text-green-700 rounded-lg mb-1">On Time</span>
+<span class="text-[10px] font-bold px-2 py-1 bg-orange-100 text-orange-700 rounded-lg">Only 3 seats left</span>
+</div>
+</div>
+<div class="flex items-center justify-between mb-6 relative">
+<div class="text-center">
+<p class="text-lg font-bold font-headline">06:00</p>
+<p class="text-xs font-bold text-on-surface-variant">BOM</p>
+</div>
+<div class="flex-1 px-4 flex flex-col items-center">
+<p class="text-[10px] font-bold text-slate-400 mb-1">2h 15m</p>
+<div class="w-full h-[2px] bg-outline-variant relative">
+<div class="absolute -top-1.5 left-1/2 -translate-x-1/2 bg-surface-container-lowest px-1">
+<span class="material-symbols-outlined text-sm text-primary" data-icon="flight" style="transform: rotate(90deg);">flight</span>
+</div>
+</div>
+<p class="text-[9px] font-bold text-primary mt-1 uppercase tracking-tighter">Non-stop</p>
+</div>
+<div class="text-center">
+<p class="text-lg font-bold font-headline">08:15</p>
+<p class="text-xs font-bold text-on-surface-variant">DEL</p>
+</div>
+</div>
+<div class="flex items-center justify-between pt-4 border-t border-dashed border-outline-variant/30">
+<div>
+<p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Starting from</p>
+<p class="text-xl font-extrabold text-primary">₹5,200</p>
+</div>
+<button class="bg-primary text-on-primary px-6 py-2.5 rounded-xl font-bold text-sm shadow-md active:bg-on-primary-fixed-variant transition-colors">Book Now</button>
+</div>
+</div>
+<!-- Flight Card 2 (Vistara) -->
+<div class="bg-surface-container-lowest rounded-[28px] p-5 shadow-sm border border-outline-variant/10 relative overflow-hidden group active:scale-[0.98] transition-transform">
+<div class="flex justify-between items-start mb-4">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-surface-container flex items-center justify-center border border-outline-variant/20">
+<img class="w-8 h-8 object-contain rounded" data-alt="premium airline logo design for vistara in shades of purple and gold" src="https://lh3.googleusercontent.com/aida-public/AB6AXuARNwnKtpIhYbNsR7sOxvalGDEncbPkdvlWk6GFGqXknpfZWCnVLjq5IgW0BV411qH7YUO8Fbg2gKvJTPPx-1SGk-atW8AB6Akvm4oYPjrvOOHjZE9x3I8LzF1MWmUVySzSUrtcPXtOdg2e98K_xT5U65qatxNUT0JCJyK88Hz6ofH0mwTSATZ52puw-Igul0HjqPkZe25_0TjQ20sL5_L9A2zF25wc1fotcz_-5yoBekpAWE4R1jEHcpnyONu4qv8VoYLnlLp7meA9" alt="SkyScout Image">
+</div>
+<div>
+<h4 class="text-sm font-bold font-headline">Vistara</h4>
+<p class="text-[10px] font-medium text-on-surface-variant tracking-wider">UK-981</p>
+</div>
+</div>
+<span class="text-[10px] font-bold px-2 py-1 bg-green-100 text-green-700 rounded-lg">On Time</span>
+</div>
+<div class="flex items-center justify-between mb-6 relative">
+<div class="text-center">
+<p class="text-lg font-bold font-headline">09:30</p>
+<p class="text-xs font-bold text-on-surface-variant">BOM</p>
+</div>
+<div class="flex-1 px-4 flex flex-col items-center">
+<p class="text-[10px] font-bold text-slate-400 mb-1">2h 10m</p>
+<div class="w-full h-[2px] bg-outline-variant relative">
+<div class="absolute -top-1.5 left-1/2 -translate-x-1/2 bg-surface-container-lowest px-1">
+<span class="material-symbols-outlined text-sm text-primary" data-icon="flight" style="transform: rotate(90deg);">flight</span>
+</div>
+</div>
+<p class="text-[9px] font-bold text-primary mt-1 uppercase tracking-tighter">Non-stop</p>
+</div>
+<div class="text-center">
+<p class="text-lg font-bold font-headline">11:40</p>
+<p class="text-xs font-bold text-on-surface-variant">DEL</p>
+</div>
+</div>
+<div class="flex items-center justify-between pt-4 border-t border-dashed border-outline-variant/30">
+<div>
+<p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Starting from</p>
+<p class="text-xl font-extrabold text-primary">₹6,450</p>
+</div>
+<button class="bg-primary text-on-primary px-6 py-2.5 rounded-xl font-bold text-sm shadow-md active:bg-on-primary-fixed-variant transition-colors">Book Now</button>
+</div>
+</div>
+<!-- Skeleton Loading (Hidden by default but shown in instructions) -->
+<div class="hidden animate-pulse bg-surface-container-low rounded-[28px] h-48 w-full"></div>
+</section>
+</main>
+<!-- NavigationDrawer (Overlay Simulation) -->
+<!-- This is hidden in the current view but represents the structure of the filter drawer -->
+<div class="fixed inset-0 z-[100] pointer-events-none opacity-0 invisible transition-all duration-500">
+<div class="absolute inset-0 bg-black/40 backdrop-blur-sm"></div>
+<aside class="fixed inset-y-0 left-0 z-[60] w-80 bg-white dark:bg-slate-900 rounded-r-2xl h-full shadow-[20px_0_40px_rgba(0,0,0,0.08)] transform -translate-x-full transition-transform duration-300 pointer-events-auto">
+<div class="p-6 h-full flex flex-col">
+<div class="flex items-center justify-between mb-8">
+<h2 class="text-lg font-bold text-blue-900 dark:text-slate-100 font-headline">Filter Results</h2>
+<button class="material-symbols-outlined text-slate-400" data-icon="close">close</button>
+</div>
+<nav class="flex-1 space-y-2 overflow-y-auto pr-2">
+<!-- Price Range -->
+<div class="mb-6">
+<p class="text-xs font-bold text-primary mb-3 uppercase tracking-widest">Price Range</p>
+<div class="px-2">
+<input class="w-full h-1.5 bg-blue-100 rounded-lg appearance-none cursor-pointer accent-primary" max="20000" min="0" type="range" value="5000">
+<div class="flex justify-between mt-2 text-[10px] font-bold text-slate-500">
+<span>₹0</span>
+<span>₹20,000</span>
+</div>
+</div>
+</div>
+<!-- Filter Tabs Mapping JSON labels -->
+<div class="space-y-4">
+<div>
+<p class="text-xs font-bold text-primary mb-3 uppercase tracking-widest">Departure time</p>
+<div class="grid grid-cols-2 gap-2">
+<button class="py-2 px-3 bg-blue-50 text-blue-700 text-[10px] font-bold rounded-xl border border-blue-100">Morning</button>
+<button class="py-2 px-3 bg-surface text-slate-600 text-[10px] font-bold rounded-xl border border-outline-variant/20">Evening</button>
+</div>
+</div>
+<div>
+<p class="text-xs font-bold text-primary mb-3 uppercase tracking-widest">Airlines</p>
+<div class="space-y-2">
+<label class="flex items-center gap-3 p-2 rounded-xl hover:bg-slate-50 cursor-pointer">
+<input checked="" class="w-4 h-4 rounded text-primary border-outline-variant focus:ring-primary" type="checkbox">
+<span class="text-sm font-medium text-slate-700">IndiGo</span>
+</label>
+<label class="flex items-center gap-3 p-2 rounded-xl hover:bg-slate-50 cursor-pointer">
+<input class="w-4 h-4 rounded text-primary border-outline-variant focus:ring-primary" type="checkbox">
+<span class="text-sm font-medium text-slate-700">Air India</span>
+</label>
+</div>
+</div>
+</div>
+</nav>
+<div class="pt-6 border-t border-slate-100 flex gap-3">
+<button class="flex-1 py-3 text-slate-500 font-bold text-sm">Reset</button>
+<button class="flex-1 py-3 bg-primary text-white font-bold text-sm rounded-xl">Apply</button>
+</div>
+</div>
+</aside>
+</div>
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 left-0 w-full flex justify-around items-center px-4 py-3 pb-6 bg-white/80 dark:bg-blue-950/80 backdrop-blur-2xl rounded-t-[24px] z-50 shadow-[0_-10px_30px_rgba(0,77,153,0.05)] md:hidden">
+<a class="flex flex-col items-center justify-center text-blue-700 dark:text-blue-300 bg-blue-100/50 dark:bg-blue-800/30 rounded-2xl px-3 py-1 scale-105 duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="flight_smore">flight</span>
+<span class="font-['Inter'] text-[10px] uppercase tracking-[0.05em] mt-1 font-bold">Flights</span>
+</a>
+<a class="flex flex-col items-center justify-center text-slate-400 dark:text-slate-500 hover:opacity-80 transition-opacity" href="#">
+<span class="material-symbols-outlined" data-icon="bed">bed</span>
+<span class="font-['Inter'] text-[10px] uppercase tracking-[0.05em] mt-1">Hotels</span>
+</a>
+<a class="flex flex-col items-center justify-center text-slate-400 dark:text-slate-500 hover:opacity-80 transition-opacity" href="#">
+<span class="material-symbols-outlined" data-icon="explore">explore</span>
+<span class="font-['Inter'] text-[10px] uppercase tracking-[0.05em] mt-1">Explore</span>
+</a>
+<a class="flex flex-col items-center justify-center text-slate-400 dark:text-slate-500 hover:opacity-80 transition-opacity" href="#">
+<span class="material-symbols-outlined" data-icon="person">person</span>
+<span class="font-['Inter'] text-[10px] uppercase tracking-[0.05em] mt-1">Profile</span>
+</a>
+</nav>
+<!-- FAB Filter Interaction (Mobile Focus) -->
+<button class="fixed bottom-24 right-6 w-14 h-14 bg-primary text-on-primary rounded-full shadow-2xl shadow-primary/40 flex items-center justify-center active:scale-90 transition-transform z-40">
+<span class="material-symbols-outlined text-2xl" data-icon="tune">tune</span>
+</button>
+<div id="global-toast">Error!</div>
+    <script id="custom-polish-script">
+        function showGlobalToast(msg) {
+            const toast = document.getElementById('global-toast');
+            if (toast) {
+                toast.innerText = msg;
+                toast.classList.add('show');
+                setTimeout(() => { toast.classList.remove('show'); }, 4000);
+            }
+        }
+
+        // Monkey patch fetch to catch errors globally
+        const originalFetch = window.fetch;
+        window.fetch = async function() {
+            try {
+                const response = await originalFetch.apply(this, arguments);
+                if (!response.ok) {
+                    const clone = response.clone();
+                    clone.json().then(err => {
+                        showGlobalToast(err.message || 'API Error: ' + response.status);
+                    }).catch(() => {
+                        showGlobalToast('API Error: ' + response.status);
+                    });
+                }
+                return response;
+            } catch (err) {
+                showGlobalToast('Network Error: ' + err.message);
+                throw err;
+            }
+        };
+    </script>
+<script src="/js/search.js"></script>
+    </body></html>

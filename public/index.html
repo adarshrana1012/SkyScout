@@ -1,0 +1,515 @@
+<!DOCTYPE html><html class="light" lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>SkyScout | Precision in Every Journey</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&amp;family=Inter:wght@300;400;500;600&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-container-high": "#dfe8ff",
+                        "surface-container-low": "#f0f3ff",
+                        "secondary-fixed-dim": "#bbc7df",
+                        "on-primary-fixed": "#001b3d",
+                        "secondary": "#535f74",
+                        "tertiary-fixed-dim": "#75d1ff",
+                        "on-secondary-fixed": "#101c2e",
+                        "on-primary-fixed-variant": "#00468c",
+                        "surface-container-highest": "#d7e3fc",
+                        "surface": "#f9f9ff",
+                        "on-tertiary": "#ffffff",
+                        "on-tertiary-container": "#c7eaff",
+                        "surface-container-lowest": "#ffffff",
+                        "on-secondary-container": "#586378",
+                        "background": "#f9f9ff",
+                        "outline": "#727783",
+                        "secondary-fixed": "#d7e3fc",
+                        "on-primary": "#ffffff",
+                        "primary-container": "#1565c0",
+                        "tertiary-fixed": "#c2e8ff",
+                        "primary-fixed": "#d6e3ff",
+                        "inverse-primary": "#a9c7ff",
+                        "on-error-container": "#93000a",
+                        "on-error": "#ffffff",
+                        "tertiary": "#005471",
+                        "surface-dim": "#cfdaf3",
+                        "primary-fixed-dim": "#a9c7ff",
+                        "surface-container": "#e7eeff",
+                        "on-secondary": "#ffffff",
+                        "on-primary-container": "#dae5ff",
+                        "surface-tint": "#005db7",
+                        "tertiary-container": "#006e93",
+                        "error-container": "#ffdad6",
+                        "secondary-container": "#d4e0f9",
+                        "inverse-on-surface": "#ecf0ff",
+                        "error": "#ba1a1a",
+                        "on-surface-variant": "#424752",
+                        "primary": "#004d99",
+                        "outline-variant": "#c2c6d4",
+                        "inverse-surface": "#253144",
+                        "on-tertiary-fixed-variant": "#004d67",
+                        "on-secondary-fixed-variant": "#3c475b",
+                        "surface-bright": "#f9f9ff",
+                        "on-surface": "#101c2e",
+                        "on-tertiary-fixed": "#001e2b",
+                        "on-background": "#101c2e",
+                        "surface-variant": "#d7e3fc"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.5rem",
+                        "lg": "0.75rem",
+                        "xl": "1rem",
+                        "full": "9999px"
+                    },
+                    "fontFamily": {
+                        "headline": ["Manrope"],
+                        "body": ["Inter"],
+                        "label": ["Inter"]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        body { font-family: 'Inter', sans-serif; }
+        h1, h2, h3 { font-family: 'Manrope', sans-serif; }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .signature-gradient {
+            background: linear-gradient(135deg, #004d99 0%, #1565c0 100%);
+        }
+        .hero-mesh {
+            background-color: #0A1628;
+            background-image: 
+                radial-gradient(at 0% 0%, hsla(217, 100%, 15%, 1) 0, transparent 50%),
+                radial-gradient(at 100% 0%, hsla(210, 100%, 10%, 1) 0, transparent 50%);
+        }
+        .no-line-rule { border: none !important; }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  <meta name="description" content="SkyScout - INDEX - SkyScout">
+            <meta property="og:title" content="SkyScout Flight Booking">
+            <meta property="og:description" content="Find the best flights with SkyScout">
+            <meta property="og:image" content="/images/og-image.jpg">
+            <meta property="og:url" content="https://skyscout.com">
+        
+    <style id="custom-polish-styles">
+        /* Skeletons */
+        .skeleton {
+            background: #e0e0e0;
+            background: linear-gradient(90deg, #f0f3ff 25%, #e7eeff 50%, #f0f3ff 75%);
+            background-size: 200% 100%;
+            animation: pulse 1.5s infinite;
+            border-radius: 4px;
+            color: transparent !important;
+            min-height: 20px;
+        }
+        .skeleton * { visibility: hidden; }
+        @keyframes pulse {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        /* Spinner */
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top: 4px solid #1565c0;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+            display: none;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* Toast */
+        #global-toast {
+            visibility: hidden;
+            min-width: 250px;
+            background-color: #ba1a1a;
+            color: #fff;
+            text-align: center;
+            border-radius: 8px;
+            padding: 16px;
+            position: fixed;
+            z-index: 10000;
+            right: 20px;
+            top: 20px;
+            font-family: 'Inter', sans-serif;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            opacity: 0;
+            transition: opacity 0.3s, visibility 0.3s;
+        }
+        #global-toast.show {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        /* Responsive Fixes */
+        @media (max-width: 768px) {
+            form, .search-form { flex-direction: column !important; }
+            .flight-card { width: 100% !important; margin: 0 0 1rem 0 !important; }
+            .table-container { overflow-x: auto; width: 100%; }
+            table { min-width: 600px; }
+            .sidebar { width: 100% !important; position: static !important; }
+        }
+    </style>
+    </head>
+<body class="bg-surface text-on-surface overflow-x-hidden">
+<!-- TopAppBar -->
+<header class="fixed top-0 w-full z-50 bg-blue-900/60 backdrop-blur-xl dark:bg-slate-950/60 shadow-2xl shadow-blue-900/20">
+<div class="flex justify-between items-center px-8 h-20 w-full max-w-7xl mx-auto">
+<div class="flex items-center gap-2 scale-105 transition-transform ease-out">
+<span class="material-symbols-outlined text-blue-400 text-3xl">flight_takeoff</span>
+<span class="text-2xl font-bold tracking-tighter text-white">Sky<span class="text-[#4FC3F7]">Scout</span></span>
+</div>
+<nav class="hidden md:flex items-center gap-8">
+<a class="text-blue-100/70 hover:bg-blue-50/10 transition-all duration-300 px-4 py-2 rounded-lg text-sm font-medium tracking-widest uppercase" href="/my-bookings.html">My Trips</a>
+<a class="text-blue-100/70 hover:bg-blue-50/10 transition-all duration-300 px-4 py-2 rounded-lg text-sm font-medium tracking-widest uppercase" href="/login.html" id="nav-login">Login</a>
+<a class="signature-gradient text-white px-6 py-2.5 rounded-lg text-sm font-bold tracking-widest uppercase shadow-lg shadow-blue-900/40 hover:scale-105 transition-all" href="/register.html" id="nav-signup">Sign Up</a>
+</nav>
+<div class="md:hidden">
+<span class="material-symbols-outlined text-white">menu</span>
+</div>
+</div>
+</header>
+<main class="pt-20">
+<!-- Hero Section -->
+<section class="hero-mesh relative min-h-[751px] flex items-center justify-center px-6 py-20 overflow-hidden">
+<div class="absolute inset-0 z-0 opacity-20">
+<div class="absolute top-1/4 left-1/4 w-96 h-96 bg-blue-500 rounded-full blur-[120px]"></div>
+<div class="absolute bottom-1/4 right-1/4 w-96 h-96 bg-indigo-600 rounded-full blur-[120px]"></div>
+</div>
+<div class="relative z-10 w-full max-w-5xl mx-auto text-center">
+<h1 class="text-white text-5xl md:text-7xl font-extrabold tracking-tighter mb-6 leading-tight">
+                    Where to today?
+                </h1>
+<p class="text-blue-100/80 text-lg md:text-xl mb-12 max-w-2xl mx-auto font-light">
+                    Experience precision aviation with SkyScout. Your journey begins with our elite fleet and seamless booking technology.
+                </p>
+<!-- Search Container -->
+<div class="bg-surface-container-lowest p-2 rounded-2xl shadow-2xl shadow-black/30">
+<div class="bg-surface-container-low rounded-xl p-6 md:p-8">
+<!-- Tab Switcher -->
+<div class="flex flex-wrap gap-2 mb-8 justify-center md:justify-start">
+<button class="bg-primary text-white px-6 py-2 rounded-full text-xs font-bold tracking-widest uppercase">Round Trip</button>
+<button class="bg-surface-container-highest text-on-surface-variant hover:bg-surface-container-high transition-colors px-6 py-2 rounded-full text-xs font-bold tracking-widest uppercase">One Way</button>
+<button class="bg-surface-container-highest text-on-surface-variant hover:bg-surface-container-high transition-colors px-6 py-2 rounded-full text-xs font-bold tracking-widest uppercase">Multi-City</button>
+</div>
+<!-- Form -->
+<form id="searchForm" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+<div class="relative group">
+<label class="absolute -top-2 left-4 px-1 bg-surface-container-low text-[10px] font-bold tracking-widest text-primary uppercase z-10">From</label>
+<div class="flex items-center bg-surface-container-lowest border border-transparent group-focus-within:border-primary/40 rounded-xl px-4 py-3.5 transition-all">
+<span class="material-symbols-outlined text-outline mr-3">flight_takeoff</span>
+<input class="bg-transparent border-none focus:ring-0 w-full text-on-surface font-medium placeholder:text-outline-variant" placeholder="BOM (Mumbai)" type="text" name="src" id="src-input">
+</div>
+</div>
+<div class="relative group">
+<label class="absolute -top-2 left-4 px-1 bg-surface-container-low text-[10px] font-bold tracking-widest text-primary uppercase z-10">To</label>
+<div class="flex items-center bg-surface-container-lowest border border-transparent group-focus-within:border-primary/40 rounded-xl px-4 py-3.5 transition-all">
+<span class="material-symbols-outlined text-outline mr-3">flight_land</span>
+<input class="bg-transparent border-none focus:ring-0 w-full text-on-surface font-medium placeholder:text-outline-variant" placeholder="DEL (Delhi)" type="text" name="dst" id="dst-input">
+</div>
+</div>
+<div class="relative group">
+<label class="absolute -top-2 left-4 px-1 bg-surface-container-low text-[10px] font-bold tracking-widest text-primary uppercase z-10">Departure</label>
+<div class="flex items-center bg-surface-container-lowest border border-transparent group-focus-within:border-primary/40 rounded-xl px-4 py-3.5 transition-all">
+<span class="material-symbols-outlined text-outline mr-3">calendar_month</span>
+<input class="bg-transparent border-none focus:ring-0 w-full text-on-surface font-medium" type="date" name="date" id="date-input">
+</div>
+</div>
+<div class="grid grid-cols-2 gap-2">
+<div class="relative group">
+<div class="flex items-center bg-surface-container-lowest border border-transparent group-focus-within:border-primary/40 rounded-xl px-3 py-3.5 transition-all">
+<select class="bg-transparent border-none focus:ring-0 w-full text-sm font-medium text-on-surface appearance-none" name="passengers" id="passengers-input">
+<option value="1">1 Adult</option>
+<option value="2">2 Adults</option>
+</select>
+</div>
+</div>
+<div class="relative group">
+<div class="flex items-center bg-surface-container-lowest border border-transparent group-focus-within:border-primary/40 rounded-xl px-3 py-3.5 transition-all">
+<select class="bg-transparent border-none focus:ring-0 w-full text-sm font-medium text-on-surface appearance-none" name="class" id="class-input">
+<option value="economy">Economy</option>
+<option value="business">Business</option>
+</select>
+</div>
+</div>
+</div>
+<div class="lg:col-span-4 mt-4">
+<button class="w-full signature-gradient text-white py-5 rounded-xl font-extrabold text-lg tracking-widest uppercase shadow-xl shadow-blue-900/20 hover:scale-[1.01] active:scale-100 transition-all duration-300" type="submit">
+                                    Search Flights
+                                </button>
+</div>
+</form>
+</div>
+</div>
+</div>
+</section>
+<!-- Popular Routes: Bento Grid -->
+<section class="py-24 px-8 max-w-7xl mx-auto">
+<div class="flex justify-between items-end mb-12">
+<div>
+<span class="text-primary font-bold tracking-widest uppercase text-xs">Curated Journeys</span>
+<h2 class="text-4xl font-extrabold tracking-tighter text-on-surface mt-2">Popular Routes</h2>
+</div>
+<button class="text-primary font-semibold flex items-center gap-2 hover:gap-3 transition-all">
+                    View all destinations <span class="material-symbols-outlined">arrow_forward</span>
+</button>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-3 gap-6">
+<!-- Card 1 -->
+<div class="group relative aspect-[4/5] rounded-3xl overflow-hidden shadow-xl hover:shadow-2xl transition-all duration-500">
+<img class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" data-alt="dramatic skyline of mumbai with the sea bridge during sunset golden hour aerial view" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBqjqX6N7PmyDHK2YW7qA2D6ebs8DAsn5Z9DM8joV0aillAG-dr6xv0xIo_hwFPD0OBMkQOWpanWRMftAKLNHtSPSGrza1qZQkNcddxNYiwoDb_fCipiUe3zp9cYDCkOP14tk6pXgPRsLVYsR7vK8JfnHNdARfNTg200kJdB2P1VGPUX1JWPvUaBE_aZot23860eok34N4d6Hq1FXQ9VKt16tBaBv91jxVErKjhsi-MSwbT4FUvEA-iu6XhyvCUi3ICAnU7H_VjVvVJ" alt="SkyScout Image">
+<div class="absolute inset-0 bg-gradient-to-t from-blue-950/90 via-transparent to-transparent"></div>
+<div class="absolute bottom-0 left-0 p-8 w-full">
+<div class="flex justify-between items-end">
+<div>
+<p class="text-blue-200 text-xs font-bold tracking-widest uppercase mb-1">Mumbai to Delhi</p>
+<h3 class="text-2xl font-bold text-white tracking-tight">The Heritage Corridor</h3>
+</div>
+<div class="text-right">
+<p class="text-white font-extrabold text-xl">₹4,999</p>
+<p class="text-blue-200 text-[10px] font-medium tracking-widest uppercase">From</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Card 2 -->
+<div class="group relative aspect-[4/5] rounded-3xl overflow-hidden shadow-xl hover:shadow-2xl transition-all duration-500">
+<img class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" data-alt="modern bangalore cityscape with green parks and tech buildings under clear blue sky" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDS17x4j4_Iib-J5TRz_4DUBZgzho6RaHdoJFY4T2M0FANKiEYRs7xkz9k_uehqGcUKFe0eWKK65rjXH29j5Si26k0zMEkiXDIyfbYZDlizodjOfNEK9qUpZ-Z68_rOdTxlwaqI2GJDtBy_huv2_5Ea7deAQAxA1kJ7kqxKoelcPpYeLNzNMRtQ293-vkLQqa4SEutQ_Xr460B0sr6tCi7ttsNd7NGV3ufZOy6iZuGOYFw1CP2USk8QxMFslQSExz4pSWlTAYTjEHo7" alt="SkyScout Image">
+<div class="absolute inset-0 bg-gradient-to-t from-blue-950/90 via-transparent to-transparent"></div>
+<div class="absolute bottom-0 left-0 p-8 w-full">
+<div class="flex justify-between items-end">
+<div>
+<p class="text-blue-200 text-xs font-bold tracking-widest uppercase mb-1">Delhi to Bangalore</p>
+<h3 class="text-2xl font-bold text-white tracking-tight">The Tech Link</h3>
+</div>
+<div class="text-right">
+<p class="text-white font-extrabold text-xl">₹5,200</p>
+<p class="text-blue-200 text-[10px] font-medium tracking-widest uppercase">From</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Card 3 -->
+<div class="group relative aspect-[4/5] rounded-3xl overflow-hidden shadow-xl hover:shadow-2xl transition-all duration-500">
+<img class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" data-alt="vibrant chennai shoreline with temples and modern buildings at dawn soft light" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAYJ9qp_OYIrAt_zsCU22Q-k32XxhIninsU8BnEmWZ9zyq7ZhwePFIdntOSLseUq9sVihOvGV52gjEG2P5k4ezzd2E0pP87K8nTXC4dGiMzWbhzSC3cnuCueglxgNelL6kgiHTmJ3puMrF3TjMu76ZvWA4qDNQDHOx2fRY6huXGce6k-XA6rllvtAAdxmKPuHNFWfLiWZr7hWjG1Bgihg5-vkTAvjshyqyf-UCucjEditbqXhOPmPf7EAf1NSQGOZvfDgIhaPqOEORp" alt="SkyScout Image">
+<div class="absolute inset-0 bg-gradient-to-t from-blue-950/90 via-transparent to-transparent"></div>
+<div class="absolute bottom-0 left-0 p-8 w-full">
+<div class="flex justify-between items-end">
+<div>
+<p class="text-blue-200 text-xs font-bold tracking-widest uppercase mb-1">BOM to Chennai</p>
+<h3 class="text-2xl font-bold text-white tracking-tight">Coastal Odyssey</h3>
+</div>
+<div class="text-right">
+<p class="text-white font-extrabold text-xl">₹3,850</p>
+<p class="text-blue-200 text-[10px] font-medium tracking-widest uppercase">From</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Card 4, 5, 6 simplified grid -->
+<div class="md:col-span-3 grid grid-cols-1 md:grid-cols-3 gap-6">
+<div class="bg-surface-container-low p-6 rounded-3xl flex justify-between items-center group hover:bg-surface-container-high transition-colors cursor-pointer">
+<div>
+<p class="text-primary text-[10px] font-bold tracking-widest uppercase">DEL to CCU</p>
+<h4 class="text-lg font-bold text-on-surface">Kolkata Special</h4>
+</div>
+<p class="text-primary font-extrabold text-lg group-hover:scale-110 transition-transform">₹4,120</p>
+</div>
+<div class="bg-surface-container-low p-6 rounded-3xl flex justify-between items-center group hover:bg-surface-container-high transition-colors cursor-pointer">
+<div>
+<p class="text-primary text-[10px] font-bold tracking-widest uppercase">BOM to HYD</p>
+<h4 class="text-lg font-bold text-on-surface">Deccan Direct</h4>
+</div>
+<p class="text-primary font-extrabold text-lg group-hover:scale-110 transition-transform">₹3,200</p>
+</div>
+<div class="bg-surface-container-low p-6 rounded-3xl flex justify-between items-center group hover:bg-surface-container-high transition-colors cursor-pointer">
+<div>
+<p class="text-primary text-[10px] font-bold tracking-widest uppercase">BLR to COK</p>
+<h4 class="text-lg font-bold text-on-surface">Greenway Path</h4>
+</div>
+<p class="text-primary font-extrabold text-lg group-hover:scale-110 transition-transform">₹2,890</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Why SkyScout -->
+<section class="bg-surface-container-low py-24 px-8 overflow-hidden">
+<div class="max-w-7xl mx-auto">
+<div class="text-center mb-16">
+<span class="text-primary font-bold tracking-widest uppercase text-xs">The SkyScout Edge</span>
+<h2 class="text-4xl font-extrabold tracking-tighter text-on-surface mt-2">Engineered for Travel</h2>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+<!-- Feature 1 -->
+<div class="bg-surface-container-lowest p-8 rounded-3xl shadow-sm hover:shadow-xl hover:-translate-y-2 transition-all duration-300">
+<div class="w-14 h-14 signature-gradient rounded-2xl flex items-center justify-center text-white mb-6">
+<span class="material-symbols-outlined text-3xl">payments</span>
+</div>
+<h3 class="text-xl font-bold mb-3 tracking-tight">Best Prices</h3>
+<p class="text-on-surface-variant text-sm leading-relaxed">Our precision algorithms monitor millions of data points to secure the most competitive fares for your journey.</p>
+</div>
+<!-- Feature 2 -->
+<div class="bg-surface-container-lowest p-8 rounded-3xl shadow-sm hover:shadow-xl hover:-translate-y-2 transition-all duration-300">
+<div class="w-14 h-14 signature-gradient rounded-2xl flex items-center justify-center text-white mb-6">
+<span class="material-symbols-outlined text-3xl">touch_app</span>
+</div>
+<h3 class="text-xl font-bold mb-3 tracking-tight">Easy Booking</h3>
+<p class="text-on-surface-variant text-sm leading-relaxed">A streamlined, cinematic interface that turns the complex task of travel planning into a seamless 3-click experience.</p>
+</div>
+<!-- Feature 3 -->
+<div class="bg-surface-container-lowest p-8 rounded-3xl shadow-sm hover:shadow-xl hover:-translate-y-2 transition-all duration-300">
+<div class="w-14 h-14 signature-gradient rounded-2xl flex items-center justify-center text-white mb-6">
+<span class="material-symbols-outlined text-3xl">support_agent</span>
+</div>
+<h3 class="text-xl font-bold mb-3 tracking-tight">24/7 Support</h3>
+<p class="text-on-surface-variant text-sm leading-relaxed">Global concierge support available at every altitude. Our dedicated flight marshals are always on standby for you.</p>
+</div>
+<!-- Feature 4 -->
+<div class="bg-surface-container-lowest p-8 rounded-3xl shadow-sm hover:shadow-xl hover:-translate-y-2 transition-all duration-300">
+<div class="w-14 h-14 signature-gradient rounded-2xl flex items-center justify-center text-white mb-6">
+<span class="material-symbols-outlined text-3xl">verified_user</span>
+</div>
+<h3 class="text-xl font-bold mb-3 tracking-tight">Safe Travel</h3>
+<p class="text-on-surface-variant text-sm leading-relaxed">Uncompromising safety protocols and verified fleet operators. We prioritize your peace of mind above all else.</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Promotional Banner -->
+<section class="max-w-7xl mx-auto px-8 py-24">
+<div class="signature-gradient rounded-[3rem] p-12 md:p-20 relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-12 shadow-2xl shadow-blue-900/40">
+<div class="absolute inset-0 opacity-10 pointer-events-none">
+<svg height="100%" preserveAspectRatio="none" viewBox="0 0 100 100" width="100%">
+<path d="M0 100 C 20 0, 50 0, 100 100" fill="none" stroke="white" stroke-width="0.5"></path>
+<path d="M0 80 C 30 20, 60 20, 100 80" fill="none" stroke="white" stroke-width="0.5"></path>
+</svg>
+</div>
+<div class="relative z-10 max-w-xl text-center md:text-left">
+<h2 class="text-4xl md:text-5xl font-extrabold text-white tracking-tighter leading-tight mb-6">Unlock Exclusive Flight Rewards</h2>
+<p class="text-blue-100 text-lg font-light mb-8">Join the SkyScout Elite program and earn flight credits on every booking. Precision travel, rewarded.</p>
+<button class="bg-white text-primary px-10 py-4 rounded-full font-extrabold tracking-widest uppercase hover:bg-blue-50 transition-colors shadow-xl">Join the Fleet</button>
+</div>
+<div class="relative z-10 hidden lg:block w-96 h-96 -mr-10">
+<div class="absolute inset-0 bg-white/20 rounded-full blur-3xl"></div>
+<img class="w-full h-full object-cover rounded-3xl rotate-12 shadow-2xl" data-alt="close up of a luxury airplane engine turbine shining in metallic silver and blue lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDqmLeCBRHeAuM9rN82zCLGaEFb1dDttefIARHaHbJH114DpgPZO5Qt6GY0e9PYRo51Z1mxpHd2qSUIbhOdGYGnjHaee9OUiSJqDQYatHLSWgZ3Zm-ltsBlIcZKXRG1LSmLnpXlZzES3QwN5j01UZ-EMNlbi5GeyWo6ZTaUIcZfCnX27VhyiXDFAyjkbMF-cVP3RxfGVP4EbCF2oHPuG-PjfPtIMn6EgfPHlYdRDmkpftgniLfMARRCcRJufAeohKXcfv8sxoUxbMBa" alt="SkyScout Image">
+</div>
+</div>
+</section>
+</main>
+<!-- Footer -->
+<footer class="bg-blue-50 dark:bg-slate-900 w-full py-12 px-8 mt-12">
+<div class="grid grid-cols-1 md:grid-cols-2 lg:flex lg:justify-between items-center max-w-7xl mx-auto gap-8">
+<div class="flex flex-col gap-4">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-blue-800 dark:text-blue-300">flight_takeoff</span>
+<span class="text-xl font-bold text-blue-900 dark:text-white">SkyScout</span>
+</div>
+<p class="text-blue-900/60 dark:text-slate-500 font-label text-sm uppercase tracking-wider">
+                    © 2024 SkyScout. Precision in every journey.
+                </p>
+</div>
+<nav class="flex flex-wrap gap-8">
+<a class="text-blue-900/60 dark:text-slate-500 hover:text-blue-600 dark:hover:text-blue-300 transition-colors font-body text-lg" href="#">Destinations</a>
+<a class="text-blue-900/60 dark:text-slate-500 hover:text-blue-600 dark:hover:text-blue-300 transition-colors font-body text-lg" href="#">Fleet</a>
+<a class="text-blue-900/60 dark:text-slate-500 hover:text-blue-600 dark:hover:text-blue-300 transition-colors font-body text-lg" href="#">Safety</a>
+<a class="text-blue-900/60 dark:text-slate-500 hover:text-blue-600 dark:hover:text-blue-300 transition-colors font-body text-lg" href="#">Support</a>
+<a class="text-blue-900/60 dark:text-slate-500 hover:text-blue-600 dark:hover:text-blue-300 transition-colors font-body text-lg" href="#">Privacy</a>
+</nav>
+<div class="flex gap-4">
+<button class="w-10 h-10 flex items-center justify-center rounded-full bg-blue-100 dark:bg-slate-800 text-blue-800 dark:text-blue-300 opacity-80 hover:opacity-100 transition-all">
+<span class="material-symbols-outlined text-lg">public</span>
+</button>
+<button class="w-10 h-10 flex items-center justify-center rounded-full bg-blue-100 dark:bg-slate-800 text-blue-800 dark:text-blue-300 opacity-80 hover:opacity-100 transition-all">
+<span class="material-symbols-outlined text-lg">share</span>
+</button>
+</div>
+</div>
+</footer>
+<script>
+        // Search Form Submission
+        document.getElementById('searchForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const srcRaw = document.getElementById('src-input').value.trim();
+            const dstRaw = document.getElementById('dst-input').value.trim();
+            const date = document.getElementById('date-input').value;
+            const passengers = document.getElementById('passengers-input').value;
+            const travelClass = document.getElementById('class-input').value;
+
+            // Extract IATA code (first 3 uppercase chars)
+            const src = srcRaw.substring(0, 3).toUpperCase() || 'BOM';
+            const dst = dstRaw.substring(0, 3).toUpperCase() || 'DEL';
+
+            const params = new URLSearchParams({
+                src, dst,
+                date: date || new Date().toISOString().split('T')[0],
+                passengers: passengers || '1',
+                class: travelClass || 'economy'
+            });
+            window.location.href = '/search.html?' + params.toString();
+        });
+
+        // Auth-aware navigation
+        (function() {
+            const user = JSON.parse(localStorage.getItem('skyscout_user') || 'null');
+            const loginLink = document.getElementById('nav-login');
+            const signupLink = document.getElementById('nav-signup');
+            if (user && loginLink && signupLink) {
+                loginLink.textContent = user.name || user.email;
+                loginLink.href = '#';
+                signupLink.textContent = 'Logout';
+                signupLink.href = '#';
+                signupLink.addEventListener('click', async (e) => {
+                    e.preventDefault();
+                    try { await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' }); } catch(e) {}
+                    localStorage.removeItem('skyscout_user');
+                    window.location.href = '/index.html';
+                });
+            }
+        })();
+    </script>
+<div id="global-toast">Error!</div>
+    <script id="custom-polish-script">
+        function showGlobalToast(msg) {
+            const toast = document.getElementById('global-toast');
+            if (toast) {
+                toast.innerText = msg;
+                toast.classList.add('show');
+                setTimeout(() => { toast.classList.remove('show'); }, 4000);
+            }
+        }
+
+        // Monkey patch fetch to catch errors globally
+        const originalFetch = window.fetch;
+        window.fetch = async function() {
+            try {
+                const response = await originalFetch.apply(this, arguments);
+                if (!response.ok) {
+                    const clone = response.clone();
+                    clone.json().then(err => {
+                        showGlobalToast(err.message || 'API Error: ' + response.status);
+                    }).catch(() => {
+                        showGlobalToast('API Error: ' + response.status);
+                    });
+                }
+                return response;
+            } catch (err) {
+                showGlobalToast('Network Error: ' + err.message);
+                throw err;
+            }
+        };
+    </script>
+    </body></html>

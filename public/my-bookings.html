@@ -1,0 +1,395 @@
+<!DOCTYPE html><html class="light" lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>My Trips | SkyScout</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&amp;family=Inter:wght@300..700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "tertiary-fixed": "#c2e8ff",
+                        "background": "#f9f9ff",
+                        "surface-container": "#e7eeff",
+                        "secondary": "#535f74",
+                        "surface-variant": "#d7e3fc",
+                        "on-secondary-container": "#586378",
+                        "surface-dim": "#cfdaf3",
+                        "on-surface": "#101c2e",
+                        "on-secondary-fixed-variant": "#3c475b",
+                        "on-background": "#101c2e",
+                        "secondary-fixed-dim": "#bbc7df",
+                        "on-secondary": "#ffffff",
+                        "surface-container-high": "#dfe8ff",
+                        "on-tertiary": "#ffffff",
+                        "surface-tint": "#005db7",
+                        "primary-container": "#1565c0",
+                        "inverse-surface": "#253144",
+                        "on-error": "#ffffff",
+                        "on-secondary-fixed": "#101c2e",
+                        "surface": "#f9f9ff",
+                        "surface-container-low": "#f0f3ff",
+                        "tertiary": "#005471",
+                        "error": "#ba1a1a",
+                        "on-tertiary-fixed": "#001e2b",
+                        "on-error-container": "#93000a",
+                        "outline-variant": "#c2c6d4",
+                        "primary-fixed-dim": "#a9c7ff",
+                        "inverse-primary": "#a9c7ff",
+                        "surface-container-lowest": "#ffffff",
+                        "inverse-on-surface": "#ecf0ff",
+                        "outline": "#727783",
+                        "error-container": "#ffdad6",
+                        "on-primary-fixed": "#001b3d",
+                        "on-primary": "#ffffff",
+                        "secondary-container": "#d4e0f9",
+                        "tertiary-container": "#006e93",
+                        "surface-bright": "#f9f9ff",
+                        "on-tertiary-container": "#c7eaff",
+                        "tertiary-fixed-dim": "#75d1ff",
+                        "secondary-fixed": "#d7e3fc",
+                        "primary-fixed": "#d6e3ff",
+                        "on-surface-variant": "#424752",
+                        "surface-container-highest": "#d7e3fc",
+                        "on-primary-container": "#dae5ff",
+                        "on-tertiary-fixed-variant": "#004d67",
+                        "on-primary-fixed-variant": "#00468c",
+                        "primary": "#004d99"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.5rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "fontFamily": {
+                        "headline": ["Manrope"],
+                        "body": ["Inter"],
+                        "label": ["Inter"]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        body { font-family: 'Inter', sans-serif; background-color: #f9f9ff; }
+        .font-manrope { font-family: 'Manrope', sans-serif; }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .flight-path-gradient {
+            background: linear-gradient(90deg, #004d99 0%, #75d1ff 100%);
+        }
+        .signature-gradient {
+            background: linear-gradient(135deg, #004d99 0%, #1565c0 100%);
+        }
+        .glass-header {
+            -webkit-backdrop-filter: blur(24px);
+            backdrop-filter: blur(24px);
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  <meta name="description" content="SkyScout - MY-BOOKINGS - SkyScout">
+    <style id="custom-polish-styles">
+        /* Skeletons */
+        .skeleton {
+            background: #e0e0e0;
+            background: linear-gradient(90deg, #f0f3ff 25%, #e7eeff 50%, #f0f3ff 75%);
+            background-size: 200% 100%;
+            animation: pulse 1.5s infinite;
+            border-radius: 4px;
+            color: transparent !important;
+            min-height: 20px;
+        }
+        .skeleton * { visibility: hidden; }
+        @keyframes pulse {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        /* Spinner */
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top: 4px solid #1565c0;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+            display: none;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* Toast */
+        #global-toast {
+            visibility: hidden;
+            min-width: 250px;
+            background-color: #ba1a1a;
+            color: #fff;
+            text-align: center;
+            border-radius: 8px;
+            padding: 16px;
+            position: fixed;
+            z-index: 10000;
+            right: 20px;
+            top: 20px;
+            font-family: 'Inter', sans-serif;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            opacity: 0;
+            transition: opacity 0.3s, visibility 0.3s;
+        }
+        #global-toast.show {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        /* Responsive Fixes */
+        @media (max-width: 768px) {
+            form, .search-form { flex-direction: column !important; }
+            .flight-card { width: 100% !important; margin: 0 0 1rem 0 !important; }
+            .table-container { overflow-x: auto; width: 100%; }
+            table { min-width: 600px; }
+            .sidebar { width: 100% !important; position: static !important; }
+        }
+    </style>
+    </head>
+<body class="bg-background text-on-background min-h-screen">
+<!-- TopAppBar -->
+<header class="bg-[#f9f9ff]/60 dark:bg-[#001d33]/60 backdrop-blur-2xl docked full-width top-0 sticky z-50 shadow-[0_20px_40px_rgba(0,0,0,0.08)]">
+<div class="flex justify-between items-center px-6 py-4 w-full">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-blue-700 dark:text-blue-400" data-icon="flight_takeoff">flight_takeoff</span>
+<h1 class="font-manrope tracking-tight font-bold text-3xl text-blue-900 dark:text-blue-100">My Trips</h1>
+</div>
+<div class="w-10 h-10 rounded-full overflow-hidden border-2 border-primary/20">
+<img alt="User profile photo" class="w-full h-full object-cover" data-alt="Close up portrait of a professional man with a friendly expression in clean studio lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAY44AGTPhgsdJV6dtLqO_Y6T_Z83ePDIurJr6_eU6CEyGMuNBe7m0Dm7Fuu66z_j4Sdb3zPZrN-DuEBu_u7tQjLG5v3s9g0PluVjqcQ5XWc4NvX9Ypvf65cnIbEWyzmxfPpq9JkolGvdYjzM02cNv3jKBkZw6bJzoYtmR8JgKsR8-yMLXcmf7nOmqkJsZuWRabnutInrTSh4Fw0IL6j4s8ijHwrIufF1FgvZfC3y-cVLjA2nV9BvcvTg9l6tf4fyTe6I-iNr6EfgdO">
+</div>
+</div>
+</header>
+<main class="max-w-md mx-auto px-6 pt-8 pb-32">
+<!-- Dashboard Summary Bento Section -->
+<section class="grid grid-cols-2 gap-4 mb-10">
+<div class="col-span-2 bg-surface-container-lowest p-6 rounded-xl shadow-sm border-b-4 border-primary">
+<p class="text-label-sm font-semibold uppercase tracking-widest text-secondary mb-1">Total Savings</p>
+<p class="text-3xl font-manrope font-extrabold text-primary">₹14,500</p>
+<div class="mt-4 flex items-center gap-2">
+<span class="text-xs font-bold text-on-tertiary-fixed-variant bg-tertiary-fixed px-2 py-1 rounded-full">ELITE MEMBER</span>
+</div>
+</div>
+<div class="bg-primary-container p-4 rounded-xl text-on-primary-container">
+<span class="material-symbols-outlined mb-2" data-icon="auto_awesome">auto_awesome</span>
+<p class="text-xs font-bold uppercase tracking-tighter opacity-80">Active Trips</p>
+<p class="text-2xl font-manrope font-bold">02</p>
+</div>
+<div class="bg-surface-container-high p-4 rounded-xl text-primary">
+<span class="material-symbols-outlined mb-2" data-icon="history">history</span>
+<p class="text-xs font-bold uppercase tracking-tighter opacity-80">Past Trips</p>
+<p class="text-2xl font-manrope font-bold">12</p>
+</div>
+</section>
+<!-- Bookings List -->
+<div class="flex flex-col gap-6" id="bookings-container">
+<!-- Confirmed Booking Card -->
+<article class="bg-surface-container-lowest rounded-2xl overflow-hidden shadow-[0_10px_30px_rgba(0,0,0,0.03)] group transition-all duration-300 hover:scale-[1.02]">
+<div class="p-6">
+<div class="flex justify-between items-start mb-6">
+<div>
+<p class="text-[10px] font-bold text-outline tracking-[0.2em] uppercase mb-1">PNR: SK67Y2</p>
+<div class="flex items-center gap-3">
+<span class="text-2xl font-manrope font-black text-on-surface">BOM</span>
+<div class="flex flex-col items-center px-4 flex-1">
+<div class="w-full h-[2px] bg-outline-variant relative">
+<span class="material-symbols-outlined absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-primary bg-surface-container-lowest px-1" data-icon="flight" style="font-size: 16px;">flight</span>
+</div>
+</div>
+<span class="text-2xl font-manrope font-black text-on-surface">DEL</span>
+</div>
+</div>
+<div class="text-right">
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-bold uppercase tracking-wider">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1.5"></span>
+                                Confirmed
+                            </span>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-4 py-4 border-y border-surface-container-low">
+<div>
+<p class="text-[10px] font-bold text-outline uppercase tracking-wider mb-1">Departure</p>
+<p class="text-sm font-semibold text-on-surface">Oct 14, 2024</p>
+<p class="text-xs text-secondary">06:30 AM</p>
+</div>
+<div class="text-right">
+<p class="text-[10px] font-bold text-outline uppercase tracking-wider mb-1">Fare</p>
+<p class="text-sm font-bold text-primary">₹5,499</p>
+<p class="text-xs text-secondary">Economy</p>
+</div>
+</div>
+<div class="mt-6 flex gap-3">
+<button class="flex-1 signature-gradient text-white text-xs font-bold py-3 rounded-lg shadow-lg shadow-blue-900/10 active:scale-95 transition-transform">
+                            View Boarding Pass
+                        </button>
+<button class="px-4 text-error text-xs font-bold py-3 rounded-lg bg-error-container/30 hover:bg-error-container/50 transition-colors" onclick="confirmCancel('SK67Y2')">
+                            Cancel
+                        </button>
+</div>
+</div>
+</article>
+<!-- Pending Booking Card -->
+<article class="bg-surface-container-lowest rounded-2xl overflow-hidden shadow-[0_10px_30px_rgba(0,0,0,0.03)]">
+<div class="p-6">
+<div class="flex justify-between items-start mb-6">
+<div>
+<p class="text-[10px] font-bold text-outline tracking-[0.2em] uppercase mb-1">PNR: PL88N1</p>
+<div class="flex items-center gap-3">
+<span class="text-2xl font-manrope font-black text-on-surface">BLR</span>
+<div class="flex flex-col items-center px-4 flex-1">
+<div class="w-full h-[2px] bg-outline-variant relative">
+<span class="material-symbols-outlined absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-secondary bg-surface-container-lowest px-1" data-icon="flight" style="font-size: 16px;">flight</span>
+</div>
+</div>
+<span class="text-2xl font-manrope font-black text-on-surface">MAA</span>
+</div>
+</div>
+<div class="text-right">
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-amber-100 text-amber-700 text-[10px] font-bold uppercase tracking-wider">
+<span class="w-1.5 h-1.5 rounded-full bg-amber-500 mr-1.5"></span>
+                                Pending
+                            </span>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-4 py-4 border-y border-surface-container-low">
+<div>
+<p class="text-[10px] font-bold text-outline uppercase tracking-wider mb-1">Departure</p>
+<p class="text-sm font-semibold text-on-surface">Oct 22, 2024</p>
+</div>
+<div class="text-right">
+<p class="text-[10px] font-bold text-outline uppercase tracking-wider mb-1">Fare</p>
+<p class="text-sm font-bold text-primary">₹3,200</p>
+</div>
+</div>
+</div>
+</article>
+<!-- Cancelled Booking Card -->
+<article class="bg-surface-container-low/50 rounded-2xl overflow-hidden grayscale opacity-70">
+<div class="p-6">
+<div class="flex justify-between items-start mb-6">
+<div>
+<p class="text-[10px] font-bold text-outline tracking-[0.2em] uppercase mb-1">PNR: CX00Z9</p>
+<div class="flex items-center gap-3">
+<span class="text-2xl font-manrope font-black text-on-surface">DEL</span>
+<div class="flex flex-col items-center px-4 flex-1">
+<div class="w-full h-[2px] bg-outline-variant relative">
+<span class="material-symbols-outlined absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-outline bg-surface-container-low/50 px-1" data-icon="close" style="font-size: 16px;">close</span>
+</div>
+</div>
+<span class="text-2xl font-manrope font-black text-on-surface">BOM</span>
+</div>
+</div>
+<div class="text-right">
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-error-container text-error text-[10px] font-bold uppercase tracking-wider">
+                                Cancelled
+                            </span>
+</div>
+</div>
+</div>
+</article>
+</div>
+</main>
+<!-- Cancellation Confirmation Modal (Hidden by Default) -->
+<div class="fixed inset-0 z-[60] hidden" id="cancel-modal">
+<div class="absolute inset-0 bg-on-surface/40 backdrop-blur-sm"></div>
+<div class="absolute bottom-0 left-0 w-full bg-surface rounded-t-[2.5rem] p-8 shadow-[0_-20px_50px_rgba(0,0,0,0.1)]">
+<div class="w-12 h-1.5 bg-outline-variant rounded-full mx-auto mb-8"></div>
+<h3 class="font-manrope text-2xl font-bold text-on-surface mb-2">Cancel Booking?</h3>
+<p class="text-secondary text-sm mb-8 leading-relaxed">Are you sure you want to cancel your flight to Delhi? Cancellation charges may apply as per airline policy.</p>
+<div class="flex flex-col gap-3">
+<button class="w-full py-4 bg-error text-white font-bold rounded-xl active:scale-95 transition-transform" onclick="executeCancel()">
+                    Confirm Cancellation
+                </button>
+<button class="w-full py-4 bg-surface-container-high text-on-surface font-bold rounded-xl active:scale-95 transition-transform" onclick="closeModal()">
+                    Keep Booking
+                </button>
+</div>
+</div>
+</div>
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 pb-6 pt-3 bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl border-t border-slate-100/10 shadow-[0_-10px_30px_rgba(0,0,0,0.05)] rounded-t-3xl">
+<div class="flex flex-col items-center text-slate-400 dark:text-slate-500 hover:text-blue-500 transition-colors active:scale-90 transition-transform">
+<span class="material-symbols-outlined" data-icon="explore">explore</span>
+<span class="font-inter text-[10px] font-semibold uppercase tracking-widest mt-1">Explore</span>
+</div>
+<div class="flex flex-col items-center text-slate-400 dark:text-slate-500 hover:text-blue-500 transition-colors active:scale-90 transition-transform">
+<span class="material-symbols-outlined" data-icon="confirmation_number">confirmation_number</span>
+<span class="font-inter text-[10px] font-semibold uppercase tracking-widest mt-1">Bookings</span>
+</div>
+<div class="flex flex-col items-center text-blue-700 dark:text-blue-300 bg-blue-50/50 dark:bg-blue-900/30 rounded-2xl px-4 py-1 active:scale-90 transition-transform">
+<span class="material-symbols-outlined" data-icon="luggage" style="font-variation-settings: 'FILL' 1;">luggage</span>
+<span class="font-inter text-[10px] font-semibold uppercase tracking-widest mt-1">My Trips</span>
+</div>
+<div class="flex flex-col items-center text-slate-400 dark:text-slate-500 hover:text-blue-500 transition-colors active:scale-90 transition-transform">
+<span class="material-symbols-outlined" data-icon="person">person</span>
+<span class="font-inter text-[10px] font-semibold uppercase tracking-widest mt-1">Profile</span>
+</div>
+</nav>
+<script>
+        let currentPnr = null;
+
+        function confirmCancel(pnr) {
+            currentPnr = pnr;
+            document.getElementById('cancel-modal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('cancel-modal').classList.add('hidden');
+            currentPnr = null;
+        }
+
+        function executeCancel() {
+            console.log(`Executing PUT /api/bookings/${currentPnr}/cancel`);
+            // Simulating API call success
+            setTimeout(() => {
+                alert(`Booking ${currentPnr} has been cancelled.`);
+                closeModal();
+            }, 500);
+        }
+    </script>
+<div id="global-toast">Error!</div>
+    <script id="custom-polish-script">
+        function showGlobalToast(msg) {
+            const toast = document.getElementById('global-toast');
+            if (toast) {
+                toast.innerText = msg;
+                toast.classList.add('show');
+                setTimeout(() => { toast.classList.remove('show'); }, 4000);
+            }
+        }
+
+        // Monkey patch fetch to catch errors globally
+        const originalFetch = window.fetch;
+        window.fetch = async function() {
+            try {
+                const response = await originalFetch.apply(this, arguments);
+                if (!response.ok) {
+                    const clone = response.clone();
+                    clone.json().then(err => {
+                        showGlobalToast(err.message || 'API Error: ' + response.status);
+                    }).catch(() => {
+                        showGlobalToast('API Error: ' + response.status);
+                    });
+                }
+                return response;
+            } catch (err) {
+                showGlobalToast('Network Error: ' + err.message);
+                throw err;
+            }
+        };
+    </script>
+<script src="/js/my-bookings.js"></script>
+    </body></html>

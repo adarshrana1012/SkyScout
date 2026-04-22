@@ -1,0 +1,355 @@
+<!DOCTYPE html><html class="light" lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Login | SkyScout</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Manrope:wght@700;800&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-bright": "#f9f9ff",
+                        "secondary-fixed": "#d7e3fc",
+                        "secondary": "#535f74",
+                        "surface-container-highest": "#d7e3fc",
+                        "inverse-primary": "#a9c7ff",
+                        "on-background": "#101c2e",
+                        "error-container": "#ffdad6",
+                        "surface-variant": "#d7e3fc",
+                        "outline-variant": "#c2c6d4",
+                        "on-tertiary-fixed": "#001e2b",
+                        "on-secondary-fixed": "#101c2e",
+                        "on-primary-container": "#dae5ff",
+                        "surface-dim": "#cfdaf3",
+                        "on-primary-fixed-variant": "#00468c",
+                        "inverse-on-surface": "#ecf0ff",
+                        "secondary-fixed-dim": "#bbc7df",
+                        "tertiary": "#005471",
+                        "surface-tint": "#005db7",
+                        "surface": "#f9f9ff",
+                        "on-error": "#ffffff",
+                        "on-secondary-container": "#586378",
+                        "on-error-container": "#93000a",
+                        "primary-container": "#1565c0",
+                        "inverse-surface": "#253144",
+                        "outline": "#727783",
+                        "tertiary-container": "#006e93",
+                        "on-tertiary": "#ffffff",
+                        "on-secondary-fixed-variant": "#3c475b",
+                        "error": "#ba1a1a",
+                        "on-surface-variant": "#424752",
+                        "background": "#f9f9ff",
+                        "on-tertiary-container": "#c7eaff",
+                        "secondary-container": "#d4e0f9",
+                        "tertiary-fixed": "#c2e8ff",
+                        "surface-container-high": "#dfe8ff",
+                        "surface-container": "#e7eeff",
+                        "tertiary-fixed-dim": "#75d1ff",
+                        "primary-fixed": "#d6e3ff",
+                        "primary": "#004d99",
+                        "on-tertiary-fixed-variant": "#004d67",
+                        "on-primary": "#ffffff",
+                        "on-surface": "#101c2e",
+                        "primary-fixed-dim": "#a9c7ff",
+                        "surface-container-lowest": "#ffffff",
+                        "surface-container-low": "#f0f3ff",
+                        "on-primary-fixed": "#001b3d",
+                        "on-secondary": "#ffffff"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.5rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "fontFamily": {
+                        "headline": ["Manrope"],
+                        "body": ["Inter"],
+                        "label": ["Inter"]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .editorial-gradient {
+            background: linear-gradient(135deg, #004d99 0%, #1565c0 100%);
+        }
+        .tonal-shift-no-border {
+            background-color: #f9f9ff;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  <meta name="description" content="SkyScout - LOGIN - SkyScout">
+    <style id="custom-polish-styles">
+        /* Skeletons */
+        .skeleton {
+            background: #e0e0e0;
+            background: linear-gradient(90deg, #f0f3ff 25%, #e7eeff 50%, #f0f3ff 75%);
+            background-size: 200% 100%;
+            animation: pulse 1.5s infinite;
+            border-radius: 4px;
+            color: transparent !important;
+            min-height: 20px;
+        }
+        .skeleton * { visibility: hidden; }
+        @keyframes pulse {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        /* Spinner */
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top: 4px solid #1565c0;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+            display: none;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* Toast */
+        #global-toast {
+            visibility: hidden;
+            min-width: 250px;
+            background-color: #ba1a1a;
+            color: #fff;
+            text-align: center;
+            border-radius: 8px;
+            padding: 16px;
+            position: fixed;
+            z-index: 10000;
+            right: 20px;
+            top: 20px;
+            font-family: 'Inter', sans-serif;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            opacity: 0;
+            transition: opacity 0.3s, visibility 0.3s;
+        }
+        #global-toast.show {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        /* Responsive Fixes */
+        @media (max-width: 768px) {
+            form, .search-form { flex-direction: column !important; }
+            .flight-card { width: 100% !important; margin: 0 0 1rem 0 !important; }
+            .table-container { overflow-x: auto; width: 100%; }
+            table { min-width: 600px; }
+            .sidebar { width: 100% !important; position: static !important; }
+        }
+    </style>
+    </head>
+<body class="bg-surface font-body text-on-surface min-h-screen flex flex-col">
+<!-- TopAppBar Navigation Shell (Filtered: Active state logic applied) -->
+<header class="w-full top-0 z-50 bg-[#f9f9ff] flex items-center justify-between px-6 py-4 w-full">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-blue-700 text-2xl" data-icon="flight_takeoff">flight_takeoff</span>
+<h1 class="text-2xl font-black text-blue-900 tracking-tighter font-headline">SkyScout</h1>
+</div>
+<nav class="hidden md:flex gap-8">
+<a class="text-slate-500 font-semibold text-sm tracking-wide uppercase hover:opacity-80 transition-opacity" href="/index.html">Home</a>
+<a class="text-slate-500 font-semibold text-sm tracking-wide uppercase hover:opacity-80 transition-opacity" href="/my-bookings.html">Bookings</a>
+<a class="text-slate-500 font-semibold text-sm tracking-wide uppercase hover:opacity-80 transition-opacity" href="/register.html">Sign Up</a>
+</nav>
+<div class="flex items-center gap-4" id="user-context">
+<!-- Dynamic context: populated by global navigation script logic -->
+<button class="bg-primary-container text-on-primary-container px-4 py-2 rounded-lg text-sm font-bold editorial-gradient">Sign In</button>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="flex-grow flex items-center justify-center px-4 py-12 bg-surface-container-low">
+<!-- Login Card: Bento-inspired asymmetry and tonal layering -->
+<div class="w-full max-w-md bg-surface-container-lowest rounded-xl shadow-[0_20px_40px_rgba(16,28,46,0.06)] overflow-hidden relative">
+<!-- Aesthetic Editorial Header -->
+<div class="p-8 pb-4">
+<span class="text-primary font-label text-[11px] font-bold tracking-[0.1em] uppercase block mb-2">Welcome Back Navigator</span>
+<h2 class="text-display-lg text-3xl font-headline font-extrabold tracking-tight text-on-surface mb-2">Sign in to SkyScout</h2>
+<p class="text-on-surface-variant text-sm">Access your elite travel dashboard and flight history.</p>
+</div>
+<div class="px-8 pb-10">
+<!-- Login Form -->
+<form class="space-y-6" id="loginForm">
+<!-- Email Field -->
+<div class="space-y-2">
+<label class="block text-[11px] font-bold tracking-wider text-secondary uppercase px-1" for="email">Email Address</label>
+<div class="relative">
+<input class="w-full px-4 py-3 bg-surface-container-high border-none rounded-lg focus:ring-2 focus:ring-primary/40 focus:bg-surface-container-lowest transition-all duration-300 text-on-surface placeholder:text-outline/60" id="email" name="email" placeholder="name@airline.com" required="" type="email">
+</div>
+</div>
+<!-- Password Field -->
+<div class="space-y-2">
+<div class="flex justify-between items-center px-1">
+<label class="block text-[11px] font-bold tracking-wider text-secondary uppercase" for="password">Password</label>
+<a class="text-[10px] font-bold text-primary hover:underline" href="#">Forgot?</a>
+</div>
+<div class="relative">
+<input class="w-full px-4 py-3 bg-surface-container-high border-none rounded-lg focus:ring-2 focus:ring-primary/40 focus:bg-surface-container-lowest transition-all duration-300 text-on-surface placeholder:text-outline/60" id="password" name="password" placeholder="••••••••" required="" type="password">
+<button class="absolute right-3 top-1/2 -translate-y-1/2 text-outline hover:text-primary transition-colors" onclick="togglePassword()" type="button">
+<span class="material-symbols-outlined text-xl" data-icon="visibility" id="toggleIcon">visibility</span>
+</button>
+</div>
+</div>
+<!-- Error Message (Hidden by default) -->
+<div class="hidden flex items-center gap-2 p-3 bg-error-container text-on-error-container rounded-lg text-xs font-semibold" id="errorMessage">
+<span class="material-symbols-outlined text-sm" data-icon="error">error</span>
+<span>Invalid credentials. Please try again.</span>
+</div>
+<!-- CTA Button -->
+<button class="w-full editorial-gradient text-on-primary font-headline font-bold py-4 rounded-lg shadow-lg hover:scale-[1.02] active:scale-95 transition-all duration-300 flex items-center justify-center gap-2 group" type="submit">
+<span>Login to Dashboard</span>
+<span class="material-symbols-outlined text-lg transition-transform group-hover:translate-x-1" data-icon="arrow_forward">arrow_forward</span>
+</button>
+</form>
+<!-- Footer Link -->
+<div class="mt-8 text-center">
+<p class="text-on-surface-variant text-sm">
+                        Don't have an account? 
+                        <a class="text-primary font-bold hover:underline ml-1" href="/register.html">Sign Up</a>
+</p>
+</div>
+</div>
+<!-- Atmospheric Glass Element -->
+<div class="absolute -bottom-12 -right-12 w-32 h-32 bg-primary/5 rounded-full blur-3xl"></div>
+</div>
+</main>
+<!-- Content-Driven Footer -->
+<footer class="py-8 px-6 text-center bg-surface">
+<div class="max-w-4xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4 border-t border-outline-variant/10 pt-8">
+<div class="flex items-center gap-2 opacity-50">
+<span class="material-symbols-outlined text-sm" data-icon="flight_takeoff">flight_takeoff</span>
+<span class="text-[10px] font-bold tracking-widest uppercase font-headline">SkyScout Precision Travel</span>
+</div>
+<div class="flex gap-6 text-[10px] font-bold tracking-widest uppercase text-outline">
+<a class="hover:text-primary transition-colors" href="#">Privacy Policy</a>
+<a class="hover:text-primary transition-colors" href="#">Terms of Service</a>
+<a class="hover:text-primary transition-colors" href="#">Support</a>
+</div>
+</div>
+</footer>
+<!-- Scripting for Login logic and Auth State (Translated from user request) -->
+<script>
+        // Password Visibility Toggle
+        function togglePassword() {
+            const passwordInput = document.getElementById('password');
+            const toggleIcon = document.getElementById('toggleIcon');
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleIcon.textContent = 'visibility_off';
+            } else {
+                passwordInput.type = 'password';
+                toggleIcon.textContent = 'visibility';
+            }
+        }
+
+        // Form Submission Logic
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const errorEl = document.getElementById('errorMessage');
+            
+            errorEl.classList.add('hidden');
+
+            try {
+                // Mock API call per instructions
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    // Store user in localStorage
+                    localStorage.setItem('skyscout_user', JSON.stringify(data.user));
+                    
+                    // Role-based redirection
+                    if (data.user.role === 'admin') {
+                        window.location.href = 'admin.html';
+                    } else {
+                        window.location.href = 'index.html';
+                    }
+                } else {
+                    errorEl.classList.remove('hidden');
+                }
+            } catch (err) {
+                // For demonstration purposes, if API doesn't exist, we fallback to a simple local check or show error
+                console.error('Auth Error:', err);
+                errorEl.classList.remove('hidden');
+            }
+        });
+
+        // Global Navigation Logic
+        window.onload = function() {
+            const userContext = document.getElementById('user-context');
+            const userData = localStorage.getItem('skyscout_user');
+
+            if (userData) {
+                const user = JSON.parse(userData);
+                userContext.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <div class="text-right hidden sm:block">
+                            <p class="text-[10px] font-bold text-outline uppercase tracking-tighter leading-none">Logged in as</p>
+                            <p class="text-sm font-bold text-on-surface">${user.name || user.email}</p>
+                        </div>
+                        <button id="logoutBtn" class="bg-surface-container-high text-on-surface-variant hover:bg-error-container hover:text-on-error-container px-4 py-2 rounded-lg text-xs font-bold transition-all duration-200">Logout</button>
+                    </div>
+                `;
+
+                document.getElementById('logoutBtn').addEventListener('click', async () => {
+                    try {
+                        await fetch('/api/auth/logout', { method: 'POST' });
+                    } catch (e) {}
+                    localStorage.removeItem('skyscout_user');
+                    window.location.href = 'index.html';
+                });
+            }
+        }
+    </script>
+<div id="global-toast">Error!</div>
+    <script id="custom-polish-script">
+        function showGlobalToast(msg) {
+            const toast = document.getElementById('global-toast');
+            if (toast) {
+                toast.innerText = msg;
+                toast.classList.add('show');
+                setTimeout(() => { toast.classList.remove('show'); }, 4000);
+            }
+        }
+
+        // Monkey patch fetch to catch errors globally
+        const originalFetch = window.fetch;
+        window.fetch = async function() {
+            try {
+                const response = await originalFetch.apply(this, arguments);
+                if (!response.ok) {
+                    const clone = response.clone();
+                    clone.json().then(err => {
+                        showGlobalToast(err.message || 'API Error: ' + response.status);
+                    }).catch(() => {
+                        showGlobalToast('API Error: ' + response.status);
+                    });
+                }
+                return response;
+            } catch (err) {
+                showGlobalToast('Network Error: ' + err.message);
+                throw err;
+            }
+        };
+    </script>
+    </body></html>
