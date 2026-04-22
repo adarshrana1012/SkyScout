@@ -70,7 +70,8 @@ CREATE TABLE IF NOT EXISTS bookings (
     class ENUM('economy', 'business') NOT NULL,
     status ENUM('confirmed', 'cancelled', 'completed') DEFAULT 'confirmed',
     num_passengers INT NOT NULL,
-    UNIQUE(user_id, flight_id),
+    -- Removed UNIQUE(user_id, flight_id): allows rebooking after cancellation.
+    -- Active duplicate prevention is handled at the application layer.
     FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE,
     FOREIGN KEY (flight_id) REFERENCES flights(flight_id) ON DELETE CASCADE
 );

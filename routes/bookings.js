@@ -3,16 +3,21 @@ const router = express.Router();
 const db = require('../models/db');
 const requireAuth = require('../middleware/auth');
 const requireAdmin = require('../middleware/adminOnly');
+const { validateBooking } = require('../middleware/validate');
 
-const generatePNR = () => Math.random().toString(36).substring(2, 8).toUpperCase();
+// --- #8 PNR Collision Fix: unique-safe generation with DB check ---
+async function generateUniquePNR(connection) {
+    for (let attempt = 0; attempt < 10; attempt++) {
+        const pnr = Math.random().toString(36).substring(2, 8).toUpperCase();
+        const [rows] = await connection.query('SELECT 1 FROM tickets WHERE pnr = ?', [pnr]);
+        if (rows.length === 0) return pnr;
+    }
+    throw new Error('Could not generate unique PNR after 10 attempts');
+}
 
 // POST /
-router.post('/', requireAuth, async (req, res) => {
+router.post('/', requireAuth, validateBooking, async (req, res) => {
     const { flight_id, class: travelClass, num_passengers, passengers } = req.body;
-    
-    if (!flight_id || !travelClass || !num_passengers || !passengers || passengers.length !== num_passengers) {
-        return res.status(400).json({ success: false, message: 'Invalid booking data' });
-    }
 
     const connection = await db.getConnection();
     try {
@@ -24,6 +29,12 @@ router.post('/', requireAuth, async (req, res) => {
         }
         
         const flight = flights[0];
+
+        // --- #10 Server-side validation: passengers.length must not exceed available seats ---
+        if (passengers.length > flight.available_seats) {
+            throw new Error(`Only ${flight.available_seats} seats available, but ${passengers.length} passengers requested`);
+        }
+
         if (flight.available_seats < num_passengers) {
             throw new Error('Not enough seats available'); 
         }
@@ -45,10 +56,10 @@ router.post('/', requireAuth, async (req, res) => {
             [bookingId, totalAmount, 'mock', 'MOCK_' + Date.now()]
         );
 
-        // INSERT into tickets
+        // INSERT into tickets with unique PNR (#8)
         const pnrList = [];
         for (let i = 0; i < passengers.length; i++) {
-            const pnr = generatePNR();
+            const pnr = await generateUniquePNR(connection);
             pnrList.push(pnr);
             await connection.query(
                 'INSERT INTO tickets (booking_id, passenger_name, pnr) VALUES (?, ?, ?)',

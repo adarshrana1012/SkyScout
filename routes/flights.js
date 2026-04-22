@@ -3,6 +3,13 @@ const router = express.Router();
 const db = require('../models/db');
 const requireAdmin = require('../middleware/adminOnly');
 
+// --- #1 SQL Injection Fix: whitelist allowed column names for UPDATE ---
+const ALLOWED_FLIGHT_FIELDS = new Set([
+    'flight_number', 'airline_id', 'source_airport_id', 'dest_airport_id',
+    'aircraft_id', 'departure_time', 'arrival_time', 'fare_economy', 'fare_business',
+    'available_seats', 'status'
+]);
+
 // GET /search
 // Mounted at /api/flights/search
 router.get('/search', async (req, res) => {
@@ -35,8 +42,6 @@ router.get('/search', async (req, res) => {
 });
 
 // GET /airports
-// To support GET /api/airports as requested, when the router is mounted at /api/flights 
-// This endpoint answers at /api/flights/airports, OR server.js can mount it globally.
 router.get('/airports', async (req, res) => {
     try {
         const [airports] = await db.query('SELECT * FROM airports');
@@ -96,7 +101,7 @@ router.post('/', requireAdmin, async (req, res) => {
     }
 });
 
-// PUT /:id
+// PUT /:id — #1 SQL Injection Fix applied
 router.put('/:id', requireAdmin, async (req, res) => {
     try {
         const flightId = req.params.id;
@@ -108,8 +113,11 @@ router.put('/:id', requireAdmin, async (req, res) => {
         const setClause = [];
         const values = [];
         
-        for (const key in updates) {
-            setClause.push(`${key} = ?`);
+        for (const key of Object.keys(updates)) {
+            if (!ALLOWED_FLIGHT_FIELDS.has(key)) {
+                return res.status(400).json({ success: false, message: `Invalid field: ${key}` });
+            }
+            setClause.push(`\`${key}\` = ?`);
             values.push(updates[key]);
         }
         
