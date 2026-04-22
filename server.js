@@ -94,6 +94,19 @@ app.use((err, req, res, next) => {
     res.status(500).json({ success: false, message: 'Internal Server Error' });
 });
 
-app.listen(PORT, () => {
+// --- DB Connection Health Check ---
+const db = require('./models/db');
+async function checkDbConnection() {
+    try {
+        await db.query('SELECT 1');
+        console.log('✓ Database connection verified');
+    } catch (err) {
+        console.error('✗ Database connection FAILED:', err.message);
+        console.error('  Check DB_HOST, DB_USER, DB_PASS, DB_NAME in .env');
+    }
+}
+
+app.listen(PORT, async () => {
     console.log(`SkyScout server running on http://localhost:${PORT}`);
+    await checkDbConnection();
 });
