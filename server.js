@@ -53,6 +53,7 @@ app.use('/api/auth', authLimiter);
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/flights', require('./routes/flights'));
 app.use('/api/bookings', require('./routes/bookings'));
+app.use('/api/admin', require('./routes/admin'));
 
 // --- #18 Airport Caching: cache static airport list for 1 hour ---
 let airportCache = null, airportCacheTime = 0;
@@ -90,7 +91,9 @@ app.use((req, res) => {
 
 // Global Error Handler
 app.use((err, req, res, next) => {
-    console.error(err.stack);
+    console.error('=== GLOBAL ERROR ===');
+    console.error('URL:', req.method, req.originalUrl);
+    console.error('Error:', err.message);
     res.status(500).json({ success: false, message: 'Internal Server Error' });
 });
 

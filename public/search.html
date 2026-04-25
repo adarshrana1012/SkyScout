@@ -163,132 +163,24 @@
 <main class="pt-20 pb-24 px-4 max-w-md mx-auto">
 <!-- Sort Bar (Editorial Tabs) -->
 <div class="flex items-center justify-between mb-6 bg-surface-container-low p-1.5 rounded-2xl">
-<button class="flex-1 py-2 px-3 rounded-xl bg-surface-container-lowest shadow-sm text-xs font-bold text-primary flex flex-col items-center gap-0.5">
+<button id="sort-cheapest" class="flex-1 py-2 px-3 rounded-xl bg-surface-container-lowest shadow-sm text-xs font-bold text-primary flex flex-col items-center gap-0.5">
 <span>Cheapest</span>
-<span class="text-[9px] font-normal opacity-70">₹5,200</span>
+<span class="text-[9px] font-normal opacity-70" id="cheapest-price">---</span>
 </button>
-<button class="flex-1 py-2 px-3 rounded-xl text-xs font-semibold text-on-surface-variant flex flex-col items-center gap-0.5 hover:bg-white/50 transition-colors">
+<button id="sort-fastest" class="flex-1 py-2 px-3 rounded-xl text-xs font-semibold text-on-surface-variant flex flex-col items-center gap-0.5 hover:bg-white/50 transition-colors">
 <span>Fastest</span>
-<span class="text-[9px] font-normal opacity-70">2h 10m</span>
+<span class="text-[9px] font-normal opacity-70" id="fastest-duration">---</span>
 </button>
-<button class="flex-1 py-2 px-3 rounded-xl text-xs font-semibold text-on-surface-variant flex flex-col items-center gap-0.5 hover:bg-white/50 transition-colors">
+<button id="sort-soonest" class="flex-1 py-2 px-3 rounded-xl text-xs font-semibold text-on-surface-variant flex flex-col items-center gap-0.5 hover:bg-white/50 transition-colors">
 <span>Departure</span>
 <span class="text-[9px] font-normal opacity-70">Soonest</span>
 </button>
 </div>
-<!-- Featured/Bento Highlights -->
-<div class="grid grid-cols-2 gap-3 mb-8">
-<div class="col-span-2 bg-gradient-to-br from-primary to-primary-container p-6 rounded-3xl text-on-primary shadow-xl relative overflow-hidden">
-<div class="relative z-10">
-<p class="text-[10px] uppercase tracking-[0.2em] font-bold opacity-80 mb-1">Recommended</p>
-<h3 class="font-headline text-2xl font-extrabold tracking-tight mb-4">Swift Direct Premium</h3>
-<div class="flex items-center justify-between">
-<div>
-<p class="text-2xl font-bold">₹7,840</p>
-<p class="text-[10px] opacity-70">Premium Economy</p>
-</div>
-<button class="bg-white text-primary px-5 py-2.5 rounded-xl font-bold text-sm shadow-lg active:scale-95 transition-transform">Book</button>
-</div>
-</div>
-<div class="absolute -right-4 -bottom-4 opacity-10">
-<span class="material-symbols-outlined text-[120px]" data-icon="flight" style="font-variation-settings: 'FILL' 1;">flight</span>
-</div>
-</div>
-</div>
+
 <!-- Flight Results List -->
 <section class="space-y-4" id="results-section">
-<div class="flex items-center justify-between px-2 mb-2">
-<h4 class="text-sm font-bold text-on-surface-variant">42 flights found</h4>
-<button class="text-primary text-xs font-bold flex items-center gap-1">
-<span class="material-symbols-outlined text-sm" data-icon="filter_list">filter_list</span>
-                    Filter
-                </button>
-</div>
-<!-- Flight Card 1 -->
-<div class="bg-surface-container-lowest rounded-[28px] p-5 shadow-sm border border-outline-variant/10 relative overflow-hidden group active:scale-[0.98] transition-transform">
-<div class="flex justify-between items-start mb-4">
-<div class="flex items-center gap-3">
-<div class="w-10 h-10 rounded-xl bg-surface-container flex items-center justify-center border border-outline-variant/20">
-<img class="w-8 h-8 object-contain rounded" data-alt="minimalist logo of indigo airlines on a white background with clean blue aesthetics" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAJvWBdCzEUpuV8FYG5YX5oK6wReBVsvftXcvUNiEceL0yud3O-yTbAGszjYjE-a8sp7MA1GjNsMy_lAI9wAedxujFDkcP217M2oPSPxPNeq7JjH8zragRTIKHYDl6pKxETESSlI4PCSivvw0Azbo__uSRWzodIZbpkIRCBBUOSttuBJbZIKr9Ero-ZB8ZraU94Idgbo0xy0l5MzUP0pUFWenOpVKGBG7Oy_B4mvQfOlnv1R4xQ8nGRP37MZfIwU-ZXMmudlMW5uav7" alt="SkyScout Image">
-</div>
-<div>
-<h4 class="text-sm font-bold font-headline">IndiGo</h4>
-<p class="text-[10px] font-medium text-on-surface-variant tracking-wider">6E-201</p>
-</div>
-</div>
-<div class="flex flex-col items-end">
-<span class="text-[10px] font-bold px-2 py-1 bg-green-100 text-green-700 rounded-lg mb-1">On Time</span>
-<span class="text-[10px] font-bold px-2 py-1 bg-orange-100 text-orange-700 rounded-lg">Only 3 seats left</span>
-</div>
-</div>
-<div class="flex items-center justify-between mb-6 relative">
-<div class="text-center">
-<p class="text-lg font-bold font-headline">06:00</p>
-<p class="text-xs font-bold text-on-surface-variant">BOM</p>
-</div>
-<div class="flex-1 px-4 flex flex-col items-center">
-<p class="text-[10px] font-bold text-slate-400 mb-1">2h 15m</p>
-<div class="w-full h-[2px] bg-outline-variant relative">
-<div class="absolute -top-1.5 left-1/2 -translate-x-1/2 bg-surface-container-lowest px-1">
-<span class="material-symbols-outlined text-sm text-primary" data-icon="flight" style="transform: rotate(90deg);">flight</span>
-</div>
-</div>
-<p class="text-[9px] font-bold text-primary mt-1 uppercase tracking-tighter">Non-stop</p>
-</div>
-<div class="text-center">
-<p class="text-lg font-bold font-headline">08:15</p>
-<p class="text-xs font-bold text-on-surface-variant">DEL</p>
-</div>
-</div>
-<div class="flex items-center justify-between pt-4 border-t border-dashed border-outline-variant/30">
-<div>
-<p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Starting from</p>
-<p class="text-xl font-extrabold text-primary">₹5,200</p>
-</div>
-<button class="bg-primary text-on-primary px-6 py-2.5 rounded-xl font-bold text-sm shadow-md active:bg-on-primary-fixed-variant transition-colors">Book Now</button>
-</div>
-</div>
-<!-- Flight Card 2 (Vistara) -->
-<div class="bg-surface-container-lowest rounded-[28px] p-5 shadow-sm border border-outline-variant/10 relative overflow-hidden group active:scale-[0.98] transition-transform">
-<div class="flex justify-between items-start mb-4">
-<div class="flex items-center gap-3">
-<div class="w-10 h-10 rounded-xl bg-surface-container flex items-center justify-center border border-outline-variant/20">
-<img class="w-8 h-8 object-contain rounded" data-alt="premium airline logo design for vistara in shades of purple and gold" src="https://lh3.googleusercontent.com/aida-public/AB6AXuARNwnKtpIhYbNsR7sOxvalGDEncbPkdvlWk6GFGqXknpfZWCnVLjq5IgW0BV411qH7YUO8Fbg2gKvJTPPx-1SGk-atW8AB6Akvm4oYPjrvOOHjZE9x3I8LzF1MWmUVySzSUrtcPXtOdg2e98K_xT5U65qatxNUT0JCJyK88Hz6ofH0mwTSATZ52puw-Igul0HjqPkZe25_0TjQ20sL5_L9A2zF25wc1fotcz_-5yoBekpAWE4R1jEHcpnyONu4qv8VoYLnlLp7meA9" alt="SkyScout Image">
-</div>
-<div>
-<h4 class="text-sm font-bold font-headline">Vistara</h4>
-<p class="text-[10px] font-medium text-on-surface-variant tracking-wider">UK-981</p>
-</div>
-</div>
-<span class="text-[10px] font-bold px-2 py-1 bg-green-100 text-green-700 rounded-lg">On Time</span>
-</div>
-<div class="flex items-center justify-between mb-6 relative">
-<div class="text-center">
-<p class="text-lg font-bold font-headline">09:30</p>
-<p class="text-xs font-bold text-on-surface-variant">BOM</p>
-</div>
-<div class="flex-1 px-4 flex flex-col items-center">
-<p class="text-[10px] font-bold text-slate-400 mb-1">2h 10m</p>
-<div class="w-full h-[2px] bg-outline-variant relative">
-<div class="absolute -top-1.5 left-1/2 -translate-x-1/2 bg-surface-container-lowest px-1">
-<span class="material-symbols-outlined text-sm text-primary" data-icon="flight" style="transform: rotate(90deg);">flight</span>
-</div>
-</div>
-<p class="text-[9px] font-bold text-primary mt-1 uppercase tracking-tighter">Non-stop</p>
-</div>
-<div class="text-center">
-<p class="text-lg font-bold font-headline">11:40</p>
-<p class="text-xs font-bold text-on-surface-variant">DEL</p>
-</div>
-</div>
-<div class="flex items-center justify-between pt-4 border-t border-dashed border-outline-variant/30">
-<div>
-<p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Starting from</p>
-<p class="text-xl font-extrabold text-primary">₹6,450</p>
-</div>
-<button class="bg-primary text-on-primary px-6 py-2.5 rounded-xl font-bold text-sm shadow-md active:bg-on-primary-fixed-variant transition-colors">Book Now</button>
-</div>
-</div>
+    <!-- Results will be loaded dynamically by search.js -->
+</section>
 <!-- Skeleton Loading (Hidden by default but shown in instructions) -->
 <div class="hidden animate-pulse bg-surface-container-low rounded-[28px] h-48 w-full"></div>
 </section>
@@ -400,5 +292,6 @@
             }
         };
     </script>
+<script src="/js/auth-check.js"></script>
 <script src="/js/search.js"></script>
     </body></html>

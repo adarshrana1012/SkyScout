@@ -165,12 +165,10 @@
 <header class="bg-[#f9f9ff]/60 dark:bg-[#001d33]/60 backdrop-blur-2xl docked full-width top-0 sticky z-50 shadow-[0_20px_40px_rgba(0,0,0,0.08)]">
 <div class="flex justify-between items-center px-6 py-4 w-full">
 <div class="flex items-center gap-3">
-<span class="material-symbols-outlined text-blue-700 dark:text-blue-400" data-icon="flight_takeoff">flight_takeoff</span>
+<span class="material-symbols-outlined text-blue-700 dark:text-blue-400 cursor-pointer" data-icon="flight_takeoff" onclick="window.location.href='/index.html'">flight_takeoff</span>
 <h1 class="font-manrope tracking-tight font-bold text-3xl text-blue-900 dark:text-blue-100">My Trips</h1>
 </div>
-<div class="w-10 h-10 rounded-full overflow-hidden border-2 border-primary/20">
-<img alt="User profile photo" class="w-full h-full object-cover" data-alt="Close up portrait of a professional man with a friendly expression in clean studio lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAY44AGTPhgsdJV6dtLqO_Y6T_Z83ePDIurJr6_eU6CEyGMuNBe7m0Dm7Fuu66z_j4Sdb3zPZrN-DuEBu_u7tQjLG5v3s9g0PluVjqcQ5XWc4NvX9Ypvf65cnIbEWyzmxfPpq9JkolGvdYjzM02cNv3jKBkZw6bJzoYtmR8JgKsR8-yMLXcmf7nOmqkJsZuWRabnutInrTSh4Fw0IL6j4s8ijHwrIufF1FgvZfC3y-cVLjA2nV9BvcvTg9l6tf4fyTe6I-iNr6EfgdO">
-</div>
+<div id="nav-login" class="text-sm font-bold text-primary cursor-pointer">Profile</div>
 </div>
 </header>
 <main class="max-w-md mx-auto px-6 pt-8 pb-32">
@@ -321,23 +319,25 @@
 </div>
 <!-- BottomNavBar -->
 <nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 pb-6 pt-3 bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl border-t border-slate-100/10 shadow-[0_-10px_30px_rgba(0,0,0,0.05)] rounded-t-3xl">
-<div class="flex flex-col items-center text-slate-400 dark:text-slate-500 hover:text-blue-500 transition-colors active:scale-90 transition-transform">
+<div onclick="window.location.href='/index.html'" class="flex flex-col items-center text-slate-400 dark:text-slate-500 hover:text-blue-500 transition-colors active:scale-90 transition-transform cursor-pointer">
 <span class="material-symbols-outlined" data-icon="explore">explore</span>
 <span class="font-inter text-[10px] font-semibold uppercase tracking-widest mt-1">Explore</span>
 </div>
-<div class="flex flex-col items-center text-slate-400 dark:text-slate-500 hover:text-blue-500 transition-colors active:scale-90 transition-transform">
+<div onclick="window.location.href='/search.html'" class="flex flex-col items-center text-slate-400 dark:text-slate-500 hover:text-blue-500 transition-colors active:scale-90 transition-transform cursor-pointer">
 <span class="material-symbols-outlined" data-icon="confirmation_number">confirmation_number</span>
 <span class="font-inter text-[10px] font-semibold uppercase tracking-widest mt-1">Bookings</span>
 </div>
-<div class="flex flex-col items-center text-blue-700 dark:text-blue-300 bg-blue-50/50 dark:bg-blue-900/30 rounded-2xl px-4 py-1 active:scale-90 transition-transform">
+<div class="flex flex-col items-center text-blue-700 dark:text-blue-300 bg-blue-50/50 dark:bg-blue-900/30 rounded-2xl px-4 py-1 active:scale-90 transition-transform cursor-pointer">
 <span class="material-symbols-outlined" data-icon="luggage" style="font-variation-settings: 'FILL' 1;">luggage</span>
 <span class="font-inter text-[10px] font-semibold uppercase tracking-widest mt-1">My Trips</span>
 </div>
-<div class="flex flex-col items-center text-slate-400 dark:text-slate-500 hover:text-blue-500 transition-colors active:scale-90 transition-transform">
+<div id="nav-profile-bottom" class="flex flex-col items-center text-slate-400 dark:text-slate-500 hover:text-blue-500 transition-colors active:scale-90 transition-transform cursor-pointer">
 <span class="material-symbols-outlined" data-icon="person">person</span>
 <span class="font-inter text-[10px] font-semibold uppercase tracking-widest mt-1">Profile</span>
 </div>
 </nav>
+
+<script src="/js/auth-check.js"></script>
 <script>
         let currentPnr = null;
 

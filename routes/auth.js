@@ -85,11 +85,10 @@ router.post('/logout', (req, res) => {
 
 // GET /api/auth/me
 router.get('/me', (req, res) => {
-    if (req.session && req.session.user) {
-        res.json({ success: true, user: req.session.user });
-    } else {
-        res.status(401).json({ success: false, message: 'Not logged in' });
-    }
+  if (req.session?.user) {
+    return res.json({ success: true, user: req.session.user });
+  }
+  res.status(401).json({ success: false, message: 'Not authenticated' });
 });
 
 module.exports = router;

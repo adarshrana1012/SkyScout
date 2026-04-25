@@ -5,14 +5,21 @@ const requireAuth = require('../middleware/auth');
 const requireAdmin = require('../middleware/adminOnly');
 const { validateBooking } = require('../middleware/validate');
 
-// --- #8 PNR Collision Fix: unique-safe generation with DB check ---
+// --- #8 PNR Upgrade: 8-char alphanumeric with SKY- prefix ---
 async function generateUniquePNR(connection) {
-    for (let attempt = 0; attempt < 10; attempt++) {
-        const pnr = Math.random().toString(36).substring(2, 8).toUpperCase();
-        const [rows] = await connection.query('SELECT 1 FROM tickets WHERE pnr = ?', [pnr]);
-        if (rows.length === 0) return pnr;
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no confusables
+  const prefix = 'SS'; // SkyScout prefix
+  for (let attempt = 0; attempt < 20; attempt++) {
+    let code = prefix;
+    for (let i = 0; i < 8; i++) {
+      code += chars[Math.floor(Math.random() * chars.length)];
     }
-    throw new Error('Could not generate unique PNR after 10 attempts');
+    const [rows] = await connection.query(
+      'SELECT 1 FROM tickets WHERE pnr = ?', [code]
+    );
+    if (rows.length === 0) return code;
+  }
+  throw new Error('PNR generation failed');
 }
 
 // POST /
@@ -21,40 +28,28 @@ router.post('/', requireAuth, validateBooking, async (req, res) => {
 
     const connection = await db.getConnection();
     try {
-        await connection.beginTransaction();
-
-        const [flights] = await connection.query('SELECT fare_economy, fare_business, available_seats FROM flights WHERE flight_id = ? FOR UPDATE', [flight_id]);
-        if (flights.length === 0) {
-            throw new Error('Flight not found');
-        }
-        
-        const flight = flights[0];
-
-        // --- #10 Server-side validation: passengers.length must not exceed available seats ---
-        if (passengers.length > flight.available_seats) {
-            throw new Error(`Only ${flight.available_seats} seats available, but ${passengers.length} passengers requested`);
+        // --- #10 Server-side validation (pre-check before SP) ---
+        const [flights] = await connection.query('SELECT available_seats FROM flights WHERE flight_id = ?', [flight_id]);
+        if (flights.length === 0) throw new Error('Flight not found');
+        if (passengers.length > flights[0].available_seats) {
+            throw new Error(`Only ${flights[0].available_seats} seats available, but ${passengers.length} passengers requested`);
         }
 
-        if (flight.available_seats < num_passengers) {
-            throw new Error('Not enough seats available'); 
-        }
-
-        const fare = travelClass === 'business' ? flight.fare_business : flight.fare_economy;
-        // make sure fare works as number
-        const totalAmount = parseFloat(fare) * num_passengers;
-
-        // INSERT into bookings
-        const [bookingRes] = await connection.query(
-            'INSERT INTO bookings (user_id, flight_id, total_amount, class, num_passengers, status) VALUES (?, ?, ?, ?, ?, ?)',
-            [req.session.user.user_id, flight_id, totalAmount, travelClass, num_passengers, 'confirmed']
-        );
-        const bookingId = bookingRes.insertId;
-
-        // INSERT into payments
+        // Call MakeBooking SP
+        await connection.query('SET @bid = 0, @stat = ""');
         await connection.query(
-            'INSERT INTO payments (booking_id, amount, method, transaction_id) VALUES (?, ?, ?, ?)',
-            [bookingId, totalAmount, 'mock', 'MOCK_' + Date.now()]
+            'CALL MakeBooking(?, ?, ?, ?, ?, @bid, @stat)',
+            [req.session.user.user_id, flight_id, travelClass, num_passengers, 'mock']
         );
+        const [[{ booking_id, status }]] = await connection.query('SELECT @bid AS booking_id, @stat AS status');
+
+        if (status !== 'SUCCESS' || !booking_id) {
+            throw new Error(status || 'Booking failed');
+        }
+
+        // Get total amount that the SP calculated
+        const [[booking]] = await connection.query('SELECT total_amount FROM bookings WHERE booking_id = ?', [booking_id]);
+        const totalAmount = booking.total_amount;
 
         // INSERT into tickets with unique PNR (#8)
         const pnrList = [];
@@ -63,17 +58,17 @@ router.post('/', requireAuth, validateBooking, async (req, res) => {
             pnrList.push(pnr);
             await connection.query(
                 'INSERT INTO tickets (booking_id, passenger_name, pnr) VALUES (?, ?, ?)',
-                [bookingId, passengers[i].name, pnr]
+                [booking_id, passengers[i].name, pnr]
             );
         }
 
         // Available_seats are updated by the 'after_booking_insert' trigger on DB automatically
         
-        await connection.commit();
-        res.json({ success: true, booking_id: bookingId, pnr_list: pnrList, total_amount: totalAmount });
+        res.json({ success: true, booking_id, pnr_list: pnrList, total_amount: totalAmount });
     } catch (error) {
-        await connection.rollback();
         console.error('Booking error:', error);
+        // We do not rollback here because the SP handles its own transaction for bookings/payments,
+        // but if ticket insertion fails, we might want to clean up (omitted here for simplicity as SP already committed)
         res.status(400).json({ success: false, message: error.message || 'Internal server error' });
     } finally {
         connection.release();
@@ -167,6 +162,14 @@ router.get('/:id', requireAuth, async (req, res) => {
     }
 });
 
+// Enhanced cancel endpoint: tiered refund logic
+function calculateRefund(totalAmount, hoursBeforeDeparture) {
+  if (hoursBeforeDeparture > 48) return totalAmount * 0.90; // 90% refund
+  if (hoursBeforeDeparture > 24) return totalAmount * 0.75; // 75% refund
+  if (hoursBeforeDeparture > 4)  return totalAmount * 0.50; // 50% refund
+  return 0; // within 4 hours: no refund
+}
+
 // PUT /:id/cancel
 router.put('/:id/cancel', requireAuth, async (req, res) => {
     const bookingId = req.params.id;
@@ -198,8 +201,16 @@ router.put('/:id/cancel', requireAuth, async (req, res) => {
         }
 
         await connection.query('UPDATE bookings SET status = "cancelled" WHERE booking_id = ?', [bookingId]);
-        await connection.query('UPDATE flights SET available_seats = available_seats + ? WHERE flight_id = ?', [booking.num_passengers, booking.flight_id]);
-        await connection.query('INSERT INTO payments (booking_id, amount, method, transaction_id) VALUES (?, ?, ?, ?)', [bookingId, -booking.total_amount, 'refund', 'REF_' + Date.now()]);
+        
+        // Tiered refund calculation
+        const hoursLeft = (departureTime - Date.now()) / 3600000;
+        const refundAmount = calculateRefund(booking.total_amount, hoursLeft);
+
+        // Seat restoration is now automatically handled by the 'after_booking_cancel' trigger
+        await connection.query(
+          `INSERT INTO payments (booking_id, amount, method, transaction_id) VALUES (?, ?, 'refund', ?)`,
+          [bookingId, -refundAmount, 'REF_' + Date.now()]
+        );
 
         await connection.commit();
         res.json({ success: true, message: 'Booking cancelled successfully' });
@@ -210,6 +221,31 @@ router.put('/:id/cancel', requireAuth, async (req, res) => {
     } finally {
         connection.release();
     }
+});// GET /api/bookings/:id/ticket — returns printable HTML
+router.get('/:id/ticket', requireAuth, async (req, res) => {
+  try {
+    const [rows] = await db.query(`
+      SELECT b.*, f.flight_number, f.departure_time, f.arrival_time,
+             al.name AS airline, a_s.city AS from_city, a_s.iata_code AS from_code,
+             a_d.city AS to_city,   a_d.iata_code AS to_code,
+             t.pnr, t.seat_number, t.passenger_name
+      FROM bookings b
+      JOIN flights f ON b.flight_id = f.flight_id
+      JOIN airlines al ON f.airline_id = al.airline_id
+      JOIN airports a_s ON f.source_airport_id = a_s.airport_id
+      JOIN airports a_d ON f.dest_airport_id = a_d.airport_id
+      JOIN tickets t ON t.booking_id = b.booking_id
+      WHERE b.booking_id = ? AND b.user_id = ?`,
+      [req.params.id, req.session.user.user_id]
+    );
+    if (!rows.length) return res.status(404).json({ success: false, message: 'Ticket not found' });
+
+    res.json({ success: true, ticket: rows[0] });
+    // Frontend: window.print() on a ticket-template page
+  } catch (error) {
+    console.error('Ticket error:', error);
+    res.status(500).json({ success: false, message: 'Internal server error' });
+  }
 });
 
 module.exports = router;

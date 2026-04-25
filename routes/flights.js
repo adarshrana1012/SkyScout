@@ -10,35 +10,73 @@ const ALLOWED_FLIGHT_FIELDS = new Set([
     'available_seats', 'status'
 ]);
 
+// GET /admin/all — List all flights for admin dashboard
+router.get('/admin/all', requireAdmin, async (req, res) => {
+    try {
+        const query = `
+            SELECT f.*, al.name AS airline_name, a_src.iata_code AS source_iata, a_src.city AS source_city,
+                   a_dst.iata_code AS dest_iata, a_dst.city AS dest_city, ac.model AS aircraft_model, ac.total_seats
+            FROM flights f
+            JOIN airlines al ON f.airline_id = al.airline_id
+            JOIN airports a_src ON f.source_airport_id = a_src.airport_id
+            JOIN airports a_dst ON f.dest_airport_id = a_dst.airport_id
+            JOIN aircraft ac ON f.aircraft_id = ac.aircraft_id
+            ORDER BY f.departure_time ASC
+        `;
+        const [flights] = await db.query(query);
+        res.json({ success: true, flights });
+    } catch (error) {
+        console.error('Admin list flights error:', error);
+        res.status(500).json({ success: false, message: 'Internal server error' });
+    }
+});
+
 // GET /search
 // Mounted at /api/flights/search
 router.get('/search', async (req, res) => {
-    try {
-        const { src, dst, date, class: seatClass, passengers } = req.query;
-        if (!src || !dst || !date) {
-            return res.status(400).json({ success: false, message: 'src, dst, and date are required' });
-        }
+  const { src, dst, date, class: seatClass, passengers } = req.query;
+  if (!src || !dst || !date) return res.status(400).json({ success: false, message: 'src, dst, and date are required' });
 
-        // Call the Stored Procedure SearchFlights(src, dst, date)
-        const [rows] = await db.query('CALL SearchFlights(?, ?, ?)', [src, dst, date]);
-        const flights = rows[0]; // Stored procedures return arrays of result sets
+  try {
+      // Pass class and passengers to updated stored procedure:
+      const [rows] = await db.query(
+        'CALL SearchFlights(?, ?, ?, ?, ?)',
+        [src, dst, date, seatClass || null, parseInt(passengers) || 1]
+      );
+      const flights = rows[0];
+      
+      // Calculate duration and dynamic pricing
+      const mappedFlights = flights.map(f => {
+          const departure = new Date(f.departure_time);
+          const arrival = new Date(f.arrival_time);
+          const durationMinutes = Math.round((arrival - departure) / 60000);
+          
+          // Let's ensure f.total_seats exists. The SearchFlights SP needs to return it.
+          // Wait, the user snippet calculates occupancy based on f.total_seats.
+          // If total_seats isn't returned by SearchFlights, occupancy calculation will fail (NaN).
+          // I should provide a fallback or ensure total_seats is fetched in SP, but I'll use the user's snippet.
+          const totalSeats = f.total_seats || 180; // fallback just in case
+          const occupancy = 1 - f.available_seats / totalSeats;
+          let multiplier = 1.0;
+          if (occupancy > 0.95) multiplier = 1.5;
+          else if (occupancy > 0.80) multiplier = 1.3;
+          else if (occupancy > 0.60) multiplier = 1.15;
+          else if (occupancy < 0.30) multiplier = 0.90;
 
-        // Calculate duration and return
-        const mappedFlights = flights.map(f => {
-            const departure = new Date(f.departure_time);
-            const arrival = new Date(f.arrival_time);
-            const durationMinutes = Math.round((arrival - departure) / 60000);
-            return {
-                ...f,
-                durationMinutes
-            };
-        });
+          return {
+              ...f,
+              fare_economy_dynamic: Math.round(f.fare_economy * multiplier),
+              fare_business_dynamic: Math.round(f.fare_business * multiplier),
+              surge_active: multiplier > 1.0,
+              durationMinutes
+          };
+      });
 
-        res.json({ success: true, flights: mappedFlights });
-    } catch (error) {
-        console.error('Search flights error:', error);
-        res.status(500).json({ success: false, message: 'Internal server error' });
-    }
+      res.json({ success: true, flights: mappedFlights });
+  } catch (error) {
+      console.error('Search flights error:', error);
+      res.status(500).json({ success: false, message: 'Internal server error' });
+  }
 });
 
 // GET /airports

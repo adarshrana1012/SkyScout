@@ -1,0 +1,103 @@
+--- Testing Register ---
+POST /api/auth/register => 400
+  Body: { success: false, message: 'Email already registered' }
+--- Testing Search ---
+GET /api/flights/search?src=BOM&dst=DEL&date=2026-04-23&passengers=1&class=economy => 200
+  Body: {
+  success: true,
+  flights: [
+    {
+      flight_id: 1,
+      flight_number: 'AI-101',
+      airline_id: 1,
+      source_airport_id: 1,
+      dest_airport_id: 2,
+      aircraft_id: 3,
+      departure_time: '2026-04-23T04:30:00.000Z',
+      arrival_time: '2026-04-23T06:30:00.000Z',
+      fare_economy: '5000.00',
+      fare_business: '15000.00',
+      available_seats: 255,
+      status: 'scheduled',
+      airline_name: 'Air India',
+      source_city: 'Mumbai',
+      dest_city: 'Delhi',
+      durationMinutes: 120
+    }
+  ]
+}
+--- Testing Airports ---
+GET /api/airports => 200
+  Body: {
+  success: true,
+  airports: [
+    {
+      airport_id: 8,
+      name: 'Sardar Vallabhbhai Patel International Airport',
+      iata_code: 'AMD',
+      city: 'Ahmedabad',
+      country: 'India'
+    },
+    {
+      airport_id: 3,
+      name: 'Kempegowda International Airport',
+      iata_code: 'BLR',
+      city: 'Bangalore',
+      country: 'India'
+    },
+    {
+      airport_id: 5,
+      name: 'Chennai International Airport',
+      iata_code: 'MAA',
+      city: 'Chennai',
+      country: 'India'
+    },
+    {
+      airport_id: 2,
+      name: 'Indira Gandhi International Airport',
+      iata_code: 'DEL',
+      city: 'Delhi',
+      country: 'India'
+    },
+    {
+      airport_id: 4,
+      name: 'Rajiv Gandhi International Airport',
+      iata_code: 'HYD',
+      city: 'Hyderabad',
+      country: 'India'
+    },
+    {
+      airport_id: 7,
+      name: 'Cochin International Airport',
+      iata_code: 'COK',
+      city: 'Kochi',
+      country: 'India'
+    },
+    {
+      airport_id: 6,
+      name: 'Netaji Subhas Chandra Bose International Airport',
+      iata_code: 'CCU',
+      city: 'Kolkata',
+      country: 'India'
+    },
+    {
+      airport_id: 1,
+      name: 'Chhatrapati Shivaji Maharaj International Airport',
+      iata_code: 'BOM',
+      city: 'Mumbai',
+      country: 'India'
+    }
+  ],
+  cached: true
+}
+--- Testing Login ---
+POST /api/auth/login => 200
+  Body: {
+  success: true,
+  user: {
+    user_id: 2,
+    name: 'Test User',
+    email: 'test@user.com',
+    role: 'user'
+  }
+}

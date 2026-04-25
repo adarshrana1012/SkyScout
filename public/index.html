@@ -173,11 +173,18 @@
 <span class="material-symbols-outlined text-blue-400 text-3xl">flight_takeoff</span>
 <span class="text-2xl font-bold tracking-tighter text-white">Sky<span class="text-[#4FC3F7]">Scout</span></span>
 </div>
-<nav class="hidden md:flex items-center gap-8">
-<a class="text-blue-100/70 hover:bg-blue-50/10 transition-all duration-300 px-4 py-2 rounded-lg text-sm font-medium tracking-widest uppercase" href="/my-bookings.html">My Trips</a>
-<a class="text-blue-100/70 hover:bg-blue-50/10 transition-all duration-300 px-4 py-2 rounded-lg text-sm font-medium tracking-widest uppercase" href="/login.html" id="nav-login">Login</a>
-<a class="signature-gradient text-white px-6 py-2.5 rounded-lg text-sm font-bold tracking-widest uppercase shadow-lg shadow-blue-900/40 hover:scale-105 transition-all" href="/register.html" id="nav-signup">Sign Up</a>
-</nav>
+        <!-- DeskNav -->
+        <nav class="hidden md:flex items-center gap-8 px-6 py-2 bg-white/5 backdrop-blur-md rounded-full border border-white/10" id="nav-auth-container">
+            <a class="text-xs font-bold tracking-widest uppercase text-white/70 hover:text-white transition-colors" href="/my-bookings.html">My Trips</a>
+            <a class="text-xs font-bold tracking-widest uppercase text-white/70 hover:text-white transition-colors" href="/login.html" id="nav-login">Login</a>
+            <a class="bg-primary text-white px-6 py-2 rounded-full text-xs font-bold tracking-widest uppercase hover:bg-primary-container transition-all active:scale-95" href="/register.html" id="nav-signup">Sign Up</a>
+        </nav>
+
+        <!-- Mobile Nav Action (Visible only on small screens) -->
+        <div class="md:hidden flex items-center gap-2">
+             <a class="text-[10px] font-bold tracking-widest uppercase text-white/70 px-3 py-1 border border-white/10 rounded-full" href="/login.html" id="nav-login-mob">Login</a>
+             <a class="bg-primary text-white px-4 py-1.5 rounded-full text-[10px] font-bold tracking-widest uppercase" href="/register.html" id="nav-signup-mob">Join</a>
+        </div>
 <div class="md:hidden">
 <span class="material-symbols-outlined text-white">menu</span>
 </div>
@@ -200,14 +207,14 @@
 <!-- Search Container -->
 <div class="bg-surface-container-lowest p-2 rounded-2xl shadow-2xl shadow-black/30">
 <div class="bg-surface-container-low rounded-xl p-6 md:p-8">
-<!-- Tab Switcher -->
-<div class="flex flex-wrap gap-2 mb-8 justify-center md:justify-start">
-<button class="bg-primary text-white px-6 py-2 rounded-full text-xs font-bold tracking-widest uppercase">Round Trip</button>
-<button class="bg-surface-container-highest text-on-surface-variant hover:bg-surface-container-high transition-colors px-6 py-2 rounded-full text-xs font-bold tracking-widest uppercase">One Way</button>
-<button class="bg-surface-container-highest text-on-surface-variant hover:bg-surface-container-high transition-colors px-6 py-2 rounded-full text-xs font-bold tracking-widest uppercase">Multi-City</button>
-</div>
+<!-- Tab -->
+                <div class="flex flex-wrap gap-2 mb-8" id="trip-tabs">
+                    <button class="trip-tab active bg-primary text-white px-6 py-2 rounded-full text-xs font-bold tracking-widest uppercase transition-all" data-type="round-trip">Round Trip</button>
+                    <button class="trip-tab bg-surface-container-highest text-on-surface-variant hover:bg-surface-container-high transition-colors px-6 py-2 rounded-full text-xs font-bold tracking-widest uppercase" data-type="one-way">One Way</button>
+                    <button class="trip-tab bg-surface-container-highest text-on-surface-variant hover:bg-surface-container-high transition-colors px-6 py-2 rounded-full text-xs font-bold tracking-widest uppercase" data-type="multi-city">Multi-City</button>
+                </div>
 <!-- Form -->
-<form id="searchForm" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+<form id="searchForm" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
 <div class="relative group">
 <label class="absolute -top-2 left-4 px-1 bg-surface-container-low text-[10px] font-bold tracking-widest text-primary uppercase z-10">From</label>
 <div class="flex items-center bg-surface-container-lowest border border-transparent group-focus-within:border-primary/40 rounded-xl px-4 py-3.5 transition-all">
@@ -227,6 +234,14 @@
 <div class="flex items-center bg-surface-container-lowest border border-transparent group-focus-within:border-primary/40 rounded-xl px-4 py-3.5 transition-all">
 <span class="material-symbols-outlined text-outline mr-3">calendar_month</span>
 <input class="bg-transparent border-none focus:ring-0 w-full text-on-surface font-medium" type="date" name="date" id="date-input">
+</div>
+</div>
+<!-- Added Return Date (Hidden initially for One Way) -->
+<div class="relative group transition-all duration-300" id="return-date-container">
+<label class="absolute -top-2 left-4 px-1 bg-surface-container-low text-[10px] font-bold tracking-widest text-primary uppercase z-10">Return</label>
+<div class="flex items-center bg-surface-container-lowest border border-transparent group-focus-within:border-primary/40 rounded-xl px-4 py-3.5 transition-all">
+<span class="material-symbols-outlined text-outline mr-3">calendar_today</span>
+<input class="bg-transparent border-none focus:ring-0 w-full text-on-surface font-medium" type="date" name="returnDate" id="return-input">
 </div>
 </div>
 <div class="grid grid-cols-2 gap-2">
@@ -462,25 +477,26 @@
             window.location.href = '/search.html?' + params.toString();
         });
 
-        // Auth-aware navigation
-        (function() {
-            const user = JSON.parse(localStorage.getItem('skyscout_user') || 'null');
-            const loginLink = document.getElementById('nav-login');
-            const signupLink = document.getElementById('nav-signup');
-            if (user && loginLink && signupLink) {
-                loginLink.textContent = user.name || user.email;
-                loginLink.href = '#';
-                signupLink.textContent = 'Logout';
-                signupLink.href = '#';
-                signupLink.addEventListener('click', async (e) => {
-                    e.preventDefault();
-                    try { await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' }); } catch(e) {}
-                    localStorage.removeItem('skyscout_user');
-                    window.location.href = '/index.html';
+        // Trip Tabs Logic
+        document.querySelectorAll('.trip-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.trip-tab').forEach(t => {
+                    t.classList.remove('active', 'bg-primary', 'text-white');
+                    t.classList.add('bg-surface-container-highest', 'text-on-surface-variant');
                 });
-            }
-        })();
+                tab.classList.add('active', 'bg-primary', 'text-white');
+                tab.classList.remove('bg-surface-container-highest', 'text-on-surface-variant');
+
+                const returnContainer = document.getElementById('return-date-container');
+                if (tab.dataset.type === 'one-way') {
+                    returnContainer.classList.add('opacity-30', 'pointer-events-none');
+                } else {
+                    returnContainer.classList.remove('opacity-30', 'pointer-events-none');
+                }
+            });
+        });
     </script>
+    <script src="/js/auth-check.js"></script>
 <div id="global-toast">Error!</div>
     <script id="custom-polish-script">
         function showGlobalToast(msg) {
