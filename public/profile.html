@@ -1,0 +1,219 @@
+<!DOCTYPE html><html class="light" lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>My Profile | SkyScout</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&amp;family=Inter:wght@300..700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "primary": "#004d99",
+                        "on-primary": "#ffffff",
+                        "surface-container-lowest": "#ffffff",
+                        "on-surface": "#101c2e",
+                        "secondary": "#535f74",
+                        "outline-variant": "#c2c6d4",
+                        "background": "#f9f9ff"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.5rem",
+                        "lg": "1rem",
+                        "xl": "1.5rem"
+                    },
+                    "fontFamily": {
+                        "headline": ["Manrope"],
+                        "body": ["Inter"]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+    body { font-family: 'Inter', sans-serif; background-color: #f9f9ff; min-height: 100vh; }
+    .font-manrope { font-family: 'Manrope', sans-serif; }
+    .signature-gradient { background: linear-gradient(135deg, #004d99 0%, #1565c0 100%); }
+    .glass-header { backdrop-filter: blur(24px); }
+    #global-toast {
+        visibility: hidden; min-width: 250px; background-color: #004d99; color: #fff;
+        text-align: center; border-radius: 8px; padding: 16px; position: fixed;
+        z-index: 10000; right: 20px; top: 20px; opacity: 0; transition: 0.3s;
+    }
+    #global-toast.show { visibility: visible; opacity: 1; }
+</style>
+</head>
+<body class="bg-background text-on-background">
+
+<header class="bg-white/60 backdrop-blur-2xl sticky top-0 z-50 border-b border-slate-100 shadow-sm">
+    <div class="max-w-md mx-auto px-6 py-4 flex justify-between items-center">
+        <div class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-primary cursor-pointer" onclick="window.history.back()">arrow_back</span>
+            <h1 class="font-manrope font-bold text-2xl text-on-surface">Profile</h1>
+        </div>
+        <button id="logout-btn" class="text-xs font-bold text-error uppercase tracking-widest bg-error-container/20 px-3 py-1.5 rounded-full">Logout</button>
+    </div>
+</header>
+
+<main class="max-w-md mx-auto px-6 pt-10 pb-32">
+    <!-- Profile Card -->
+    <section class="bg-surface-container-lowest rounded-3xl p-8 shadow-[0_20px_50px_rgba(0,0,0,0.04)] mb-8 text-center relative overflow-hidden">
+        <div class="absolute top-0 left-0 w-full h-1 signature-gradient"></div>
+        <div class="w-24 h-24 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4 border-4 border-white shadow-inner">
+            <span id="user-initials" class="text-3xl font-manrope font-black text-primary uppercase">??</span>
+        </div>
+        <h2 id="user-name" class="text-2xl font-manrope font-extrabold text-on-surface mb-1">Loading...</h2>
+        <p id="user-email" class="text-secondary text-sm mb-4">...</p>
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 bg-primary/5 rounded-full">
+            <span class="material-symbols-outlined text-sm text-primary" style="font-variation-settings: 'FILL' 1;">verified</span>
+            <span id="user-role" class="text-[10px] font-bold text-primary uppercase tracking-widest">USER</span>
+        </div>
+    </section>
+
+    <!-- Info List -->
+    <section class="flex flex-col gap-4">
+        <div class="bg-white p-5 rounded-2xl shadow-sm flex items-center gap-4">
+            <div class="w-10 h-10 rounded-xl bg-slate-50 flex items-center justify-center text-slate-400">
+                <span class="material-symbols-outlined">call</span>
+            </div>
+            <div class="flex-1">
+                <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Phone Number</p>
+                <p id="user-phone" class="text-sm font-semibold text-on-surface">Not Provided</p>
+            </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl shadow-sm flex items-center gap-4">
+            <div class="w-10 h-10 rounded-xl bg-slate-50 flex items-center justify-center text-slate-400">
+                <span class="material-symbols-outlined">shield_person</span>
+            </div>
+            <div class="flex-1">
+                <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Member ID</p>
+                <p id="user-id" class="text-sm font-semibold text-on-surface">#SS-0000</p>
+            </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl shadow-sm flex items-center gap-4">
+            <div class="w-10 h-10 rounded-xl bg-slate-50 flex items-center justify-center text-slate-400">
+                <span class="material-symbols-outlined">history</span>
+            </div>
+            <div class="flex-1 text-left" onclick="window.location.href='/my-bookings.html'">
+                <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">My Trips</p>
+                <p class="text-sm font-semibold text-on-surface">View booking history</p>
+            </div>
+            <span class="material-symbols-outlined text-slate-300">chevron_right</span>
+        </div>
+
+        <div id="admin-card" class="bg-blue-50 p-5 rounded-2xl shadow-sm border border-blue-100 flex items-center gap-4 hidden">
+            <div class="w-10 h-10 rounded-xl bg-blue-100 flex items-center justify-center text-primary">
+                <span class="material-symbols-outlined">dashboard</span>
+            </div>
+            <div class="flex-1 text-left" onclick="window.location.href='/admin.html'">
+                <p class="text-[10px] font-bold text-primary uppercase tracking-widest">Management</p>
+                <p class="text-sm font-semibold text-primary">Admin Dashboard</p>
+            </div>
+            <span class="material-symbols-outlined text-primary">chevron_right</span>
+        </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section class="mt-8 grid grid-cols-2 gap-4">
+        <div class="bg-surface-container-lowest p-6 rounded-2xl shadow-sm border-l-4 border-primary">
+            <p id="stat-bookings" class="text-2xl font-manrope font-black text-primary">0</p>
+            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">Bookings</p>
+        </div>
+        <div class="bg-surface-container-lowest p-6 rounded-2xl shadow-sm border-l-4 border-emerald-500">
+            <p id="stat-active" class="text-2xl font-manrope font-black text-emerald-600">0</p>
+            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">Active</p>
+        </div>
+    </section>
+</main>
+
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 pb-6 pt-3 bg-white/80 backdrop-blur-xl border-t border-slate-100 shadow-lg rounded-t-3xl">
+    <div onclick="window.location.href='/index.html'" class="flex flex-col items-center text-slate-400 hover:text-primary transition-all cursor-pointer">
+        <span class="material-symbols-outlined">explore</span>
+        <span class="text-[9px] font-bold uppercase tracking-widest mt-1">Explore</span>
+    </div>
+    <div onclick="window.location.href='/search.html'" class="flex flex-col items-center text-slate-400 hover:text-primary transition-all cursor-pointer">
+        <span class="material-symbols-outlined">confirmation_number</span>
+        <span class="text-[9px] font-bold uppercase tracking-widest mt-1">Bookings</span>
+    </div>
+    <div onclick="window.location.href='/my-bookings.html'" class="flex flex-col items-center text-slate-400 hover:text-primary transition-all cursor-pointer">
+        <span class="material-symbols-outlined">luggage</span>
+        <span class="text-[9px] font-bold uppercase tracking-widest mt-1">Trips</span>
+    </div>
+    <div class="flex flex-col items-center text-primary bg-primary/10 rounded-2xl px-4 py-1.5 transition-all cursor-pointer">
+        <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">person</span>
+        <span class="text-[9px] font-bold uppercase tracking-widest mt-1">Profile</span>
+    </div>
+</nav>
+
+<div id="global-toast">Profile Updated</div>
+
+<script>
+    async function initProfile() {
+        try {
+            // Load from localStorage for instant display
+            const localUser = JSON.parse(localStorage.getItem('skyscout_user') || 'null');
+            if (!localUser) {
+                window.location.href = '/login.html';
+                return;
+            }
+
+            // Sync with real data from server
+            const res = await fetch('/api/auth/me');
+            const data = await res.json();
+            
+            if (data.success) {
+                const user = data.user;
+                localStorage.setItem('skyscout_user', JSON.stringify(user));
+                
+                document.getElementById('user-name').textContent = user.name;
+                document.getElementById('user-email').textContent = user.email;
+                document.getElementById('user-phone').textContent = user.phone || 'Not Provided';
+                document.getElementById('user-role').textContent = user.role;
+                document.getElementById('user-id').textContent = '#SS-' + user.user_id.toString().padStart(4, '0');
+                
+                if (user.role === 'admin') {
+                    document.getElementById('admin-card').classList.remove('hidden');
+                }
+                
+                const initials = user.name.split(' ').map(n => n[0]).join('').substring(0, 2);
+                document.getElementById('user-initials').textContent = initials;
+
+                // Load some stats
+                const bookRes = await fetch('/api/bookings/my');
+                const bookData = await bookRes.json();
+                if (bookData.success) {
+                    document.getElementById('stat-bookings').textContent = bookData.bookings.length;
+                    const active = bookData.bookings.filter(b => new Date(b.departure_time) > new Date() && b.status !== 'cancelled').length;
+                    document.getElementById('stat-active').textContent = active;
+                }
+            } else {
+                window.location.href = '/login.html';
+            }
+        } catch (e) {
+            console.error('Profile init failed', e);
+        }
+    }
+
+    document.getElementById('logout-btn').onclick = async () => {
+        try {
+            await fetch('/api/auth/logout', { method: 'POST' });
+            localStorage.removeItem('skyscout_user');
+            window.location.href = '/index.html';
+        } catch(e) {}
+    };
+
+    function showGlobalToast(msg) {
+        const toast = document.getElementById('global-toast');
+        toast.innerText = msg;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+
+    document.addEventListener('DOMContentLoaded', initProfile);
+</script>
+</body></html>

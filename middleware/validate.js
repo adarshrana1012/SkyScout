@@ -78,8 +78,15 @@ function validateBooking(req, res, next) {
         return res.status(400).json({ success: false, message: 'passengers array must match num_passengers' });
     }
     for (let i = 0; i < passengers.length; i++) {
-        if (!passengers[i].name || passengers[i].name.length < 2) {
+        const p = passengers[i];
+        if (!p.name || p.name.length < 2) {
             return res.status(400).json({ success: false, message: `Passenger ${i + 1} name must be at least 2 characters` });
+        }
+        if (p.age && (isNaN(p.age) || p.age < 1 || p.age > 120)) {
+            return res.status(400).json({ success: false, message: `Passenger ${i+1}: invalid age` });
+        }
+        if (p.gender && !['M','F','other'].includes(p.gender)) {
+            return res.status(400).json({ success: false, message: `Passenger ${i+1}: gender must be M, F or other` });
         }
     }
     next();

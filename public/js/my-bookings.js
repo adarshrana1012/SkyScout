@@ -119,18 +119,10 @@ async function loadMyBookings() {
 
 // Fix for Profile Button in My Trip (Bottom Nav)
 function fixProfileButton() {
-    const user = JSON.parse(localStorage.getItem('skyscout_user') || '{}');
     const profileBtn = document.getElementById('nav-profile-bottom');
     if (profileBtn) {
         profileBtn.onclick = () => {
-            if (user.role === 'admin') {
-                window.location.href = '/admin.html';
-            } else {
-                // If already on trips page, maybe show a "Profile" alert or something
-                // For now, let's just refresh the data to show it "worked"
-                loadMyBookings();
-                showGlobalToast('Profile sync complete');
-            }
+            window.location.href = '/profile.html';
         };
     }
 }

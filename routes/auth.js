@@ -54,7 +54,8 @@ router.post('/login', validateLogin, async (req, res) => {
             user_id: user.user_id,
             name: user.name,
             email: user.email,
-            role: user.role
+            role: user.role,
+            phone: user.phone
         };
 
         req.session.regenerate((err) => {
@@ -84,8 +85,19 @@ router.post('/logout', (req, res) => {
 });
 
 // GET /api/auth/me
-router.get('/me', (req, res) => {
+router.get('/me', async (req, res) => {
   if (req.session?.user) {
+    try {
+        const [users] = await db.query('SELECT user_id, name, email, role, phone FROM users WHERE user_id = ?', [req.session.user.user_id]);
+        if (users.length > 0) {
+            const user = users[0];
+            // Update session with fresh data
+            req.session.user = user;
+            return res.json({ success: true, user });
+        }
+    } catch (err) {
+        console.error('Me error:', err);
+    }
     return res.json({ success: true, user: req.session.user });
   }
   res.status(401).json({ success: false, message: 'Not authenticated' });

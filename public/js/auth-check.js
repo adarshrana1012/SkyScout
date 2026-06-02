@@ -11,7 +11,7 @@
         const signupMob = document.getElementById('nav-signup-mob');
         
         if (user) {
-            const target = user.role === 'admin' ? '/admin.html' : '/my-bookings.html';
+            const target = '/profile.html';
             const name = user.name || user.email;
 
             if (loginLink) {
@@ -46,7 +46,7 @@
         const profileLink = document.querySelector('nav.fixed.bottom-0 a[href="#"]:last-child, nav.fixed.bottom-0 a:has(span[data-icon="person"])');
         const profileDiv = document.getElementById('nav-profile-bottom');
         if (user) {
-            const target = user.role === 'admin' ? '/admin.html' : '/my-bookings.html';
+            const target = '/profile.html';
             if (profileLink) profileLink.href = target;
             if (profileDiv) profileDiv.onclick = () => window.location.href = target;
         }

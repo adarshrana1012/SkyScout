@@ -415,3 +415,130 @@ JOIN airports a_s ON f.source_airport_id = a_s.airport_id
 JOIN airports a_d ON f.dest_airport_id = a_d.airport_id
 LEFT JOIN tickets t ON t.booking_id = b.booking_id;
 
+
+DELIMITER $$
+-- This shows COMMIT/ROLLBACK properly — great for viva
+DROP PROCEDURE IF EXISTS CancelBooking$$
+CREATE PROCEDURE CancelBooking(
+  IN  p_booking_id INT,
+  IN  p_user_id    INT,
+  OUT p_refund     DECIMAL(10,2),
+  OUT p_status     VARCHAR(100)
+)
+BEGIN
+  DECLARE v_total    DECIMAL(10,2);
+  DECLARE v_dep      DATETIME;
+  DECLARE v_uid      INT;
+  DECLARE v_stat     VARCHAR(20);
+  DECLARE v_hrs      DECIMAL(6,2);
+  DECLARE EXIT HANDLER FOR SQLEXCEPTION
+  BEGIN ROLLBACK; SET p_status='ERROR'; END;
+
+  START TRANSACTION;
+
+  SELECT b.total_amount, b.user_id, b.status, f.departure_time
+  INTO   v_total, v_uid, v_stat, v_dep
+  FROM bookings b JOIN flights f ON b.flight_id=f.flight_id
+  WHERE b.booking_id=p_booking_id FOR UPDATE;
+
+  IF v_uid != p_user_id THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Forbidden';
+  END IF;
+  IF v_stat='cancelled' THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Already cancelled';
+  END IF;
+
+  SET v_hrs = TIMESTAMPDIFF(MINUTE, NOW(), v_dep) / 60.0;
+  SET p_refund = CASE
+    WHEN v_hrs > 48 THEN v_total * 0.90
+    WHEN v_hrs > 24 THEN v_total * 0.75
+    WHEN v_hrs > 4  THEN v_total * 0.50
+    ELSE 0
+  END;
+
+  UPDATE bookings SET status='cancelled' WHERE booking_id=p_booking_id;
+  INSERT INTO payments(booking_id,amount,method,transaction_id)
+  VALUES(p_booking_id, -p_refund, 'refund', CONCAT('REF_',UNIX_TIMESTAMP()));
+
+  COMMIT;
+  SET p_status='SUCCESS';
+END$$
+DELIMITER ;
+
+
+-- First, create the audit table:
+CREATE TABLE IF NOT EXISTS audit_log (
+  log_id      INT AUTO_INCREMENT PRIMARY KEY,
+  table_name  VARCHAR(50) NOT NULL,
+  action      ENUM('INSERT','UPDATE','DELETE') NOT NULL,
+  record_id   INT NOT NULL,
+  changed_by  VARCHAR(100),
+  old_value   TEXT,
+  new_value   TEXT,
+  changed_at  DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+DELIMITER $$
+-- Trigger: log every flight status change to audit_log
+DROP TRIGGER IF EXISTS trg_flight_status_audit$$
+CREATE TRIGGER trg_flight_status_audit
+AFTER UPDATE ON flights
+FOR EACH ROW
+BEGIN
+  IF OLD.status != NEW.status THEN
+    INSERT INTO audit_log(table_name, action, record_id, old_value, new_value)
+    VALUES('flights', 'UPDATE', NEW.flight_id,
+           CONCAT('status=', OLD.status),
+           CONCAT('status=', NEW.status));
+  END IF;
+END$$
+DELIMITER ;
+
+DELIMITER $$
+-- Trigger: log every booking insertion
+DROP TRIGGER IF EXISTS trg_booking_audit$$
+CREATE TRIGGER trg_booking_audit
+AFTER INSERT ON bookings
+FOR EACH ROW
+BEGIN
+  INSERT INTO audit_log(table_name, action, record_id, new_value)
+  VALUES('bookings', 'INSERT', NEW.booking_id,
+         CONCAT('user=',NEW.user_id,' flight=',NEW.flight_id,
+                ' amount=',NEW.total_amount,' class=',NEW.class));
+END$$
+DELIMITER ;
+
+
+CREATE OR REPLACE VIEW flight_occupancy AS
+SELECT
+  f.flight_id, f.flight_number,
+  CONCAT(a_s.iata_code, ' → ', a_d.iata_code) AS route,
+  al.name AS airline,
+  f.departure_time,
+  ac.total_seats,
+  (ac.total_seats - f.available_seats) AS booked_seats,
+  f.available_seats,
+  ROUND((ac.total_seats - f.available_seats) * 100.0 / ac.total_seats, 1) AS occupancy_pct,
+  GetDynamicPrice(f.flight_id, 'economy') AS current_eco_price,
+  f.status
+FROM flights f
+JOIN airlines al  ON f.airline_id = al.airline_id
+JOIN airports a_s ON f.source_airport_id = a_s.airport_id
+JOIN airports a_d ON f.dest_airport_id = a_d.airport_id
+JOIN aircraft ac  ON f.aircraft_id = ac.aircraft_id;
+
+
+CREATE OR REPLACE VIEW airline_revenue_summary AS
+SELECT
+  al.name          AS airline,
+  al.iata_code,
+  COUNT(b.booking_id)           AS total_bookings,
+  SUM(b.num_passengers)         AS total_passengers,
+  SUM(p.amount)                 AS gross_revenue,
+  ROUND(AVG(b.total_amount),2) AS avg_ticket_value,
+  COUNT(CASE WHEN b.status='cancelled' THEN 1 END) AS cancellations
+FROM airlines al
+LEFT JOIN flights f   ON f.airline_id = al.airline_id
+LEFT JOIN bookings b  ON b.flight_id = f.flight_id
+LEFT JOIN payments p  ON p.booking_id = b.booking_id AND p.amount > 0
+GROUP BY al.airline_id;

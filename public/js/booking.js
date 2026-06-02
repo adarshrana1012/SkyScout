@@ -160,7 +160,8 @@
                     flight_id: parseInt(flightId),
                     class: travelClass,
                     num_passengers: passengers.length,
-                    passengers: passengers
+                    passengers: passengers,
+                    contact_phone: document.getElementById('contact-phone').value.trim()
                 })
             });
             var data = await res.json();

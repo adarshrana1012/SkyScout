@@ -116,3 +116,10 @@ INSERT INTO flights (flight_number, airline_id, source_airport_id, dest_airport_
 ('6E-213', 2, 1, 2, 2, DATE_ADD(CURRENT_DATE, INTERVAL 2 DAY) + INTERVAL 9 HOUR, DATE_ADD(CURRENT_DATE, INTERVAL 2 DAY) + INTERVAL 11 HOUR, 4000.00, 12000.00, 160, 'scheduled'),
 ('UK-313', 4, 1, 2, 2, DATE_ADD(CURRENT_DATE, INTERVAL 2 DAY) + INTERVAL 14 HOUR, DATE_ADD(CURRENT_DATE, INTERVAL 2 DAY) + INTERVAL 16 HOUR, 5500.00, 16000.00, 160, 'scheduled'),
 ('SG-413', 3, 1, 2, 1, DATE_ADD(CURRENT_DATE, INTERVAL 2 DAY) + INTERVAL 18 HOUR, DATE_ADD(CURRENT_DATE, INTERVAL 2 DAY) + INTERVAL 20 HOUR, 3800.00, 11000.00, 180, 'scheduled');
+
+-- Fix missing economy_available and business_available seats
+UPDATE flights f
+JOIN aircraft ac ON f.aircraft_id = ac.aircraft_id
+SET f.economy_available = ac.economy_seats,
+    f.business_available = ac.business_seats
+WHERE f.economy_available = 0 AND f.business_available = 0;

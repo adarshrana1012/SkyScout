@@ -138,4 +138,29 @@ router.put('/airlines/:id', requireAdmin, async (req, res) => {
     }
 });
 
+// GET /api/admin/routes-stats — popular routes
+router.get('/routes-stats', requireAdmin, async (req, res) => {
+  try {
+    const [routes] = await db.query(`
+      SELECT
+        CONCAT(a_s.iata_code,' → ',a_d.iata_code) AS route,
+        COUNT(b.booking_id)   AS bookings,
+        SUM(b.num_passengers) AS passengers,
+        SUM(p.amount)         AS revenue,
+        ROUND(AVG(b.total_amount),2) AS avg_fare
+      FROM bookings b
+      JOIN flights f   ON b.flight_id=f.flight_id
+      JOIN airports a_s ON f.source_airport_id=a_s.airport_id
+      JOIN airports a_d ON f.dest_airport_id=a_d.airport_id
+      LEFT JOIN payments p ON b.booking_id=p.booking_id AND p.amount>0
+      WHERE b.status != 'cancelled'
+      GROUP BY f.source_airport_id, f.dest_airport_id
+      ORDER BY bookings DESC LIMIT 10`);
+    res.json({ success: true, routes });
+  } catch (error) {
+    console.error('Admin routes stats error:', error);
+    res.status(500).json({ success: false, message: 'Internal server error' });
+  }
+});
+
 module.exports = router;

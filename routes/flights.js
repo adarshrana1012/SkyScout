@@ -7,7 +7,7 @@ const requireAdmin = require('../middleware/adminOnly');
 const ALLOWED_FLIGHT_FIELDS = new Set([
     'flight_number', 'airline_id', 'source_airport_id', 'dest_airport_id',
     'aircraft_id', 'departure_time', 'arrival_time', 'fare_economy', 'fare_business',
-    'available_seats', 'status'
+    'available_seats', 'economy_available', 'business_available', 'status'
 ]);
 
 // GET /admin/all — List all flights for admin dashboard
@@ -115,6 +115,24 @@ router.get('/:id', async (req, res) => {
     }
 });
 
+// GET /:id/crew
+router.get('/:id/crew', async (req, res) => {
+  try {
+    const [crew] = await db.query(`
+      SELECT c.crew_id, c.name, c.role, c.license_no, al.name AS airline
+      FROM flight_crew fc
+      JOIN crew c  ON fc.crew_id = c.crew_id
+      JOIN airlines al ON c.airline_id = al.airline_id
+      WHERE fc.flight_id = ?
+      ORDER BY FIELD(c.role,'pilot','co-pilot','cabin_crew')`,
+      [req.params.id]);
+    res.json({ success: true, crew });
+  } catch (error) {
+    console.error('Get flight crew error:', error);
+    res.status(500).json({ success: false, message: 'Internal server error' });
+  }
+});
+
 // --- Admin routes ---
 
 // POST /
@@ -122,11 +140,24 @@ router.post('/', requireAdmin, async (req, res) => {
     try {
         const { flight_number, airline_id, source_airport_id, dest_airport_id, aircraft_id, departure_time, arrival_time, fare_economy, fare_business, available_seats, status } = req.body;
         
-        const query = `
-            INSERT INTO flights (flight_number, airline_id, source_airport_id, dest_airport_id, aircraft_id, departure_time, arrival_time, fare_economy, fare_business, available_seats, status)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        `;
-        const params = [flight_number, airline_id, source_airport_id, dest_airport_id, aircraft_id, departure_time, arrival_time, fare_economy, fare_business, available_seats, status || 'scheduled'];
+        const [aircraft] = await db.query(
+          'SELECT economy_seats, business_seats FROM aircraft WHERE aircraft_id=?',
+          [aircraft_id]
+        );
+        const ac = aircraft[0];
+
+        const query = `INSERT INTO flights 
+          (flight_number,airline_id,source_airport_id,dest_airport_id,aircraft_id,
+           departure_time,arrival_time,fare_economy,fare_business,
+           available_seats,economy_available,business_available,status)
+          VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`;
+        const params = [
+          flight_number, airline_id, source_airport_id, dest_airport_id, aircraft_id,
+          departure_time, arrival_time, fare_economy, fare_business,
+          ac.economy_seats + ac.business_seats,  // total
+          ac.economy_seats, ac.business_seats,    // class split
+          status || 'scheduled'
+        ];
         
         const [result] = await db.query(query, params);
         res.json({ success: true, flight_id: result.insertId });

@@ -24,7 +24,7 @@ async function generateUniquePNR(connection) {
 
 // POST /
 router.post('/', requireAuth, validateBooking, async (req, res) => {
-    const { flight_id, class: travelClass, num_passengers, passengers } = req.body;
+    const { flight_id, class: travelClass, num_passengers, passengers, contact_phone } = req.body;
 
     const connection = await db.getConnection();
     try {
@@ -35,40 +35,62 @@ router.post('/', requireAuth, validateBooking, async (req, res) => {
             throw new Error(`Only ${flights[0].available_seats} seats available, but ${passengers.length} passengers requested`);
         }
 
-        // Call MakeBooking SP
-        await connection.query('SET @bid = 0, @stat = ""');
-        await connection.query(
-            'CALL MakeBooking(?, ?, ?, ?, ?, @bid, @stat)',
-            [req.session.user.user_id, flight_id, travelClass, num_passengers, 'mock']
-        );
-        const [[{ booking_id, status }]] = await connection.query('SELECT @bid AS booking_id, @stat AS status');
+        await connection.beginTransaction();
 
-        if (status !== 'SUCCESS' || !booking_id) {
-            throw new Error(status || 'Booking failed');
+        // 1. Lock flight row
+        const [fl] = await connection.query(
+            'SELECT fare_economy, fare_business FROM flights WHERE flight_id = ? FOR UPDATE',
+            [flight_id]
+        );
+        if (fl.length === 0) throw new Error('Flight not found');
+        
+        const fare = travelClass === 'business' ? fl[0].fare_business : fl[0].fare_economy;
+        const totalAmount = fare * num_passengers;
+
+        // 2. Insert booking
+        const [bkRes] = await connection.query(
+            'INSERT INTO bookings (user_id, flight_id, total_amount, class, num_passengers, status) VALUES (?, ?, ?, ?, ?, ?)',
+            [req.session.user.user_id, flight_id, totalAmount, travelClass, num_passengers, 'confirmed']
+        );
+        const booking_id = bkRes.insertId;
+
+        // 2b. Save phone back to user if provided
+        if (contact_phone) {
+            await connection.query('UPDATE users SET phone = ? WHERE user_id = ?', [contact_phone, req.session.user.user_id]);
         }
 
-        // Get total amount that the SP calculated
-        const [[booking]] = await connection.query('SELECT total_amount FROM bookings WHERE booking_id = ?', [booking_id]);
-        const totalAmount = booking.total_amount;
+        // 3. Insert payment
+        await connection.query(
+            'INSERT INTO payments (booking_id, amount, method, transaction_id) VALUES (?, ?, ?, ?)',
+            [booking_id, totalAmount, 'mock', 'TXN' + Date.now()]
+        );
 
-        // INSERT into tickets with unique PNR (#8)
+        // 4. Insert passengers and tickets
         const pnrList = [];
         for (let i = 0; i < passengers.length; i++) {
+            const pax = passengers[i];
             const pnr = await generateUniquePNR(connection);
             pnrList.push(pnr);
+            
             await connection.query(
                 'INSERT INTO tickets (booking_id, passenger_name, pnr) VALUES (?, ?, ?)',
-                [booking_id, passengers[i].name, pnr]
+                [booking_id, pax.name, pnr]
+            );
+
+            await connection.query(
+                'INSERT INTO passengers (booking_id, name, age, gender, nationality) VALUES (?, ?, ?, ?, ?)',
+                [booking_id, pax.name, pax.age || null, pax.gender || null, pax.nationality || 'Indian']
             );
         }
+
+        await connection.commit();
 
         // Available_seats are updated by the 'after_booking_insert' trigger on DB automatically
         
         res.json({ success: true, booking_id, pnr_list: pnrList, total_amount: totalAmount });
     } catch (error) {
+        if (connection) await connection.rollback();
         console.error('Booking error:', error);
-        // We do not rollback here because the SP handles its own transaction for bookings/payments,
-        // but if ticket insertion fails, we might want to clean up (omitted here for simplicity as SP already committed)
         res.status(400).json({ success: false, message: error.message || 'Internal server error' });
     } finally {
         connection.release();
@@ -221,7 +243,9 @@ router.put('/:id/cancel', requireAuth, async (req, res) => {
     } finally {
         connection.release();
     }
-});// GET /api/bookings/:id/ticket — returns printable HTML
+});
+
+// GET /api/bookings/:id/ticket — returns printable HTML
 router.get('/:id/ticket', requireAuth, async (req, res) => {
   try {
     const [rows] = await db.query(`

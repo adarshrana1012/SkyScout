@@ -38,26 +38,38 @@ async function loadDashboard() {
     <th class="px-8 py-5 text-xs font-bold text-on-surface-variant tracking-widest uppercase text-right">Status</th>
   `;
 
-  tbody.innerHTML = `
-    <tr class="hover:bg-surface-container-low/30 transition-colors">
-      <td class="px-8 py-6 text-sm font-bold">Server Health</td>
-      <td class="px-8 py-6 text-sm font-black text-green-600">Optimal</td>
-      <td class="px-8 py-6 text-xs text-slate-400">Stable latency (14ms)</td>
-      <td class="px-8 py-6 text-right"><span class="px-2 py-1 bg-green-100 text-green-700 rounded-lg text-[10px] font-bold">ONLINE</span></td>
-    </tr>
-    <tr class="hover:bg-surface-container-low/30 transition-colors">
-      <td class="px-8 py-6 text-sm font-bold">Database Sync</td>
-      <td class="px-8 py-6 text-sm font-black text-blue-600">Verified</td>
-      <td class="px-8 py-6 text-xs text-slate-400">Last backup 2h ago</td>
-      <td class="px-8 py-6 text-right"><span class="px-2 py-1 bg-blue-100 text-blue-700 rounded-lg text-[10px] font-bold">SYNCED</span></td>
-    </tr>
-    <tr class="hover:bg-surface-container-low/30 transition-colors">
-      <td class="px-8 py-6 text-sm font-bold">API Performance</td>
-      <td class="px-8 py-6 text-sm font-black text-primary">99.9% Uptime</td>
-      <td class="px-8 py-6 text-xs text-slate-400">0.01% Error rate</td>
-      <td class="px-8 py-6 text-right"><span class="px-2 py-1 bg-primary-container text-white rounded-lg text-[10px] font-bold">PEAK</span></td>
-    </tr>
-  `;
+  try {
+    const res = await fetch('/api/admin/stats');
+    const { stats: s } = await res.json();
+    tbody.innerHTML = `
+      <tr class="hover:bg-surface-container-low/30 transition-colors">
+        <td class="px-8 py-6 text-sm font-bold">Active Flights</td>
+        <td class="px-8 py-6 text-sm font-black text-green-600">${s.active_flights}</td>
+        <td class="px-8 py-6 text-xs text-slate-400">Scheduled & on time</td>
+        <td class="px-8 py-6 text-right"><span class="px-2 py-1 bg-green-100 text-green-700 rounded-lg text-[10px] font-bold">LIVE</span></td>
+      </tr>
+      <tr class="hover:bg-surface-container-low/30 transition-colors">
+        <td class="px-8 py-6 text-sm font-bold">Active Bookings</td>
+        <td class="px-8 py-6 text-sm font-black text-blue-600">${s.active_bookings}</td>
+        <td class="px-8 py-6 text-xs text-slate-400">Confirmed this month</td>
+        <td class="px-8 py-6 text-right"><span class="px-2 py-1 bg-blue-100 text-blue-700 rounded-lg text-[10px] font-bold">OK</span></td>
+      </tr>
+      <tr class="hover:bg-surface-container-low/30 transition-colors">
+        <td class="px-8 py-6 text-sm font-bold">Monthly Revenue</td>
+        <td class="px-8 py-6 text-sm font-black text-primary">₹${Number(s.monthly_revenue).toLocaleString('en-IN')}</td>
+        <td class="px-8 py-6 text-xs text-slate-400">Last 30 days</td>
+        <td class="px-8 py-6 text-right"><span class="px-2 py-1 bg-primary-container text-white rounded-lg text-[10px] font-bold">OK</span></td>
+      </tr>
+      <tr class="hover:bg-surface-container-low/30 transition-colors">
+        <td class="px-8 py-6 text-sm font-bold">Cancellations</td>
+        <td class="px-8 py-6 text-sm font-black text-red-600">${s.cancellations}</td>
+        <td class="px-8 py-6 text-xs text-slate-400">Total cancelled</td>
+        <td class="px-8 py-6 text-right"><span class="px-2 py-1 bg-red-100 text-red-700 rounded-lg text-[10px] font-bold">REVIEW</span></td>
+      </tr>
+    `;
+  } catch (error) {
+    console.error('Failed to load stats for dashboard:', error);
+  }
 }
 
 async function fetchData(view, navId) {
